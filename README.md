@@ -14,6 +14,22 @@
 - Geo 数据（GeoSite / GeoIP / ASN，来自 MetaCubeX/meta-rules-dat）：内核启动前由插件按配置所需补齐，先试 GitHub，失败依次换 jsDelivr 的 cdn、fastly、testingcf 节点；每次最多 120 秒，并用发布方的 `.sha256sum` 校验。默认每 7 天更新一次，设置 → 内核里可改间隔或手动更新。
 - 空间：内核约 30–36 MB，Geo 数据约 13 MB。闪存小的机器把「内核路径」和「数据目录」放到 U 盘。
 
+## 安装
+
+从 [Releases](https://github.com/RomanovCaesar/clash-caesar-openwrt/releases) 下载对应格式的包，传到路由器的 `/tmp`：
+
+```sh
+# OpenWrt 25.12 及以上（apk）
+apk update
+apk add --allow-untrusted /tmp/clash-caesar-*.apk /tmp/luci-app-clash-caesar-*.apk /tmp/luci-i18n-clash-caesar-zh-cn-*.apk
+
+# OpenWrt 23.05 / 24.10（ipk）
+opkg update
+opkg install /tmp/clash-caesar_*.ipk /tmp/luci-app-clash-caesar_*.ipk /tmp/luci-i18n-clash-caesar-zh-cn_*.ipk
+```
+
+中文翻译包可不装。包没有签名，所以 apk 需要 `--allow-untrusted`。
+
 ## 编译
 
 把两个目录放进 OpenWrt SDK 的 `package/`（或作为 feed），然后：
@@ -22,7 +38,7 @@
 make package/clash-caesar/compile package/luci-app-clash-caesar/compile V=s
 ```
 
-也可以推一个 `v*` 标签，让 `.github/workflows/build.yml` 用 SDK 同时出 `.ipk`（24.10）和 `.apk`（main）并发布 Release。
+也可以推一个 `v*` 标签（须与两个 Makefile 的 `PKG_VERSION` 一致），让 `.github/workflows/build.yml` 用 SDK 同时出 `.ipk`（24.10 SDK）和 `.apk`（25.12 SDK）并发布 Release；在 Actions 页手动运行则只编译、不发布。
 
 ## 使用
 

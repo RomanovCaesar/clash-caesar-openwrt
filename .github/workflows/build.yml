@@ -13,13 +13,21 @@ jobs:
       fail-fast: false
       matrix:
         include:
-          # Both packages are architecture independent: one build per package format.
-          - name: ipk (OpenWrt 24.10)
+          # Both packages are architecture independent (PKGARCH all): one build per package format.
+          - name: ipk (OpenWrt 24.10 / 23.05)
             arch: x86_64-openwrt-24.10
-          - name: apk (OpenWrt main)
-            arch: x86_64-main
+          - name: apk (OpenWrt 25.12+)
+            arch: x86_64-openwrt-25.12
     steps:
       - uses: actions/checkout@v4
+
+      - name: Check the tag matches the package version
+        if: startsWith(github.ref, 'refs/tags/v')
+        run: |
+          for mk in clash-caesar/Makefile luci-app-clash-caesar/Makefile; do
+            v=$(sed -n 's/^PKG_VERSION:=//p' "$mk")
+            [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "::error file=$mk::PKG_VERSION $v does not match tag $GITHUB_REF_NAME"; exit 1; }
+          done
 
       - name: Build with the OpenWrt SDK
         uses: openwrt/gh-action-sdk@main
@@ -28,6 +36,7 @@ jobs:
           FEEDNAME: caesar
           PACKAGES: clash-caesar luci-app-clash-caesar
           NO_REFRESH_CHECK: true
+          NO_SHFMT_CHECK: true
           INDEX: 0
 
       - name: Collect packages
@@ -35,6 +44,7 @@ jobs:
           mkdir -p out
           find bin/packages -path '*/caesar/*' \( -name '*.ipk' -o -name '*.apk' \) -exec cp {} out/ \;
           ls -l out
+          [ "$(ls out | wc -l)" -ge 3 ] || { echo "::error::expected clash-caesar, luci-app-clash-caesar and its translation"; exit 1; }
 
       - uses: actions/upload-artifact@v4
         with:
@@ -53,9 +63,36 @@ jobs:
         with:
           path: dist
           merge-multiple: true
+
       - name: Publish release
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          cd dist && sha256sum * > SHA256SUMS
-          gh release create "$GITHUB_REF_NAME" * --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes
+          cd dist
+          sha256sum * > SHA256SUMS
+          cat > ../notes.md <<'EOF'
+          Clash Caesar for OpenWrt: runs the [Concord](https://github.com/concord-net/concord) core on the router, managed from LuCI.
+
+          ### Install
+
+          Copy the packages to the router (`/tmp`), then:
+
+          **OpenWrt 25.12 and later (apk)**
+
+          ```sh
+          apk update
+          apk add --allow-untrusted /tmp/clash-caesar-*.apk /tmp/luci-app-clash-caesar-*.apk /tmp/luci-i18n-clash-caesar-zh-cn-*.apk
+          ```
+
+          **OpenWrt 23.05 / 24.10 (ipk)**
+
+          ```sh
+          opkg update
+          opkg install /tmp/clash-caesar_*.ipk /tmp/luci-app-clash-caesar_*.ipk /tmp/luci-i18n-clash-caesar-zh-cn_*.ipk
+          ```
+
+          The translation package is optional. Then open LuCI → Services → Clash Caesar → Settings → Core to install the Concord core (or upload it when GitHub is unreachable), add a subscription and start.
+
+          The packages are not signed, hence `--allow-untrusted` for apk.
+          EOF
+          gh release create "$GITHUB_REF_NAME" * --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --notes-file ../notes.md

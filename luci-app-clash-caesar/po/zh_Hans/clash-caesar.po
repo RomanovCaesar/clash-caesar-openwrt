@@ -18,8 +18,20 @@ msgstr "0 表示关闭自动更新。"
 msgid "0 turns it off."
 msgstr "0 表示关闭。"
 
-msgid "A template is a Clash YAML with proxy-groups and rules. Groups marked include-all or include-all-proxies receive every node."
-msgstr "模版是含 proxy-groups 和 rules 的 Clash YAML。标了 include-all 或 include-all-proxies 的分组会放入全部节点。"
+msgid "A group in proxy-groups has no name"
+msgstr "proxy-groups 里有缺少 name 的分组"
+
+msgid "A rule is not a string"
+msgstr "rules 里有不是字符串的规则"
+
+msgid "A rule points at a node, but no group can hold nodes: %s"
+msgstr "规则指向节点，但没有可放节点的分组: %s"
+
+msgid "A template cannot contain nodes (proxies, proxy-providers)"
+msgstr "模版里不能包含节点（proxies、proxy-providers）"
+
+msgid "A template is a Clash YAML with proxy-groups and rules. Importing removes the nodes and comments, and marks the groups that receive nodes with include-all-proxies."
+msgstr "模版是带 proxy-groups 和 rules 的 Clash YAML。导入时会去掉节点和注释，放节点的分组标记为 include-all-proxies。"
 
 msgid "Active profile"
 msgstr "当前订阅"
@@ -39,20 +51,23 @@ msgstr "基本"
 msgid "Bootstrap nameservers"
 msgstr "引导 DNS"
 
-msgid "Built-in: China (cn)"
-msgstr "内置：中国 (cn)"
+msgid "Built-in template"
+msgstr "内置模版"
 
-msgid "Built-in: Iran (ir)"
-msgstr "内置：伊朗 (ir)"
-
-msgid "Built-in: Russia (ru)"
-msgstr "内置：俄罗斯 (ru)"
+msgid "Built-in template region"
+msgstr "内置模版地区"
 
 msgid "Bypass MAC addresses"
 msgstr "不代理的 MAC 地址"
 
 msgid "Bypass source addresses"
 msgstr "不代理的来源地址"
+
+msgid "Cancel"
+msgstr "取消"
+
+msgid "Cannot load the YAML parser"
+msgstr "无法加载 YAML 解析器"
 
 msgid "Cannot reach the core controller (%s). Is Clash Caesar running?"
 msgstr "连不上内核控制接口（%s）。Clash Caesar 在运行吗？"
@@ -66,11 +81,17 @@ msgstr "检查配置"
 msgid "Checking…"
 msgstr "正在检查…"
 
+msgid "China mainland"
+msgstr "中国大陆"
+
 msgid "Clash Caesar"
 msgstr "Clash Caesar"
 
 msgid "Clash REST API, also usable by dashboards such as zashboard or metacubexd."
 msgstr "Clash REST API，也可以给 zashboard、metacubexd 等面板使用。"
+
+msgid "Close"
+msgstr "关闭"
 
 msgid "Command failed (%d)"
 msgstr "命令执行失败（%d）"
@@ -112,7 +133,7 @@ msgid "Default"
 msgstr "默认"
 
 msgid "Default template"
-msgstr "默认模版"
+msgstr "全局模版"
 
 msgid "Devices or subnets that skip the proxy."
 msgstr "这些设备或网段不走代理。"
@@ -138,8 +159,20 @@ msgstr "下载代理"
 msgid "Downloading…"
 msgstr "正在下载…"
 
+msgid "Edit content"
+msgstr "编辑"
+
+msgid "Edit template: %s"
+msgstr "编辑模版：%s"
+
+msgid "Empty group: %s"
+msgstr "分组是空的: %s"
+
 msgid "Enable"
 msgstr "启用"
+
+msgid "Enable subscription templates"
+msgstr "启用订阅模版"
 
 msgid "Error"
 msgstr "错误"
@@ -159,6 +192,12 @@ msgstr "后备 DNS"
 msgid "Firewall"
 msgstr "防火墙"
 
+msgid "Generate a template from a subscription"
+msgstr "从订阅生成模版"
+
+msgid "Generate from subscription"
+msgstr "从订阅生成"
+
 msgid "GeoSite / GeoIP / ASN databases the profile uses, from MetaCubeX/meta-rules-dat: GitHub first, the jsDelivr mirror when GitHub fails."
 msgstr "配置用到的 GeoSite / GeoIP / ASN 数据库，来自 MetaCubeX/meta-rules-dat：优先从 GitHub 下载，GitHub 失败时改用 jsDelivr 镜像。"
 
@@ -177,6 +216,15 @@ msgstr "下载内核的 GitHub 仓库（owner/name）。"
 msgid "Global"
 msgstr "全局"
 
+msgid "Group name missing or repeated: %s"
+msgstr "分组名缺失或重复: %s"
+
+msgid "Group refers to a group or node that does not exist: %s → %s"
+msgstr "分组引用了不存在的分组或节点: %s → %s"
+
+msgid "Group without type: %s"
+msgstr "分组缺少 type: %s"
+
 msgid "HTTP and SOCKS5 for LAN devices."
 msgstr "供局域网设备使用的 HTTP 和 SOCKS5 端口。"
 
@@ -188,6 +236,18 @@ msgstr "劫持局域网 DNS"
 
 msgid "IPv6"
 msgstr "IPv6"
+
+msgid "Import"
+msgstr "导入"
+
+msgid "Import failed: %s"
+msgstr "导入模版失败：%s"
+
+msgid "Import from file"
+msgstr "从文件导入"
+
+msgid "Import subscription template"
+msgstr "导入订阅模版"
 
 msgid "Install core"
 msgstr "安装内核"
@@ -204,11 +264,20 @@ msgstr "已安装：%s · 路由器：%s"
 msgid "Installing…"
 msgstr "正在安装…"
 
+msgid "Invalid rule: %s"
+msgstr "规则格式无效: %s"
+
+msgid "Iran"
+msgstr "伊朗"
+
 msgid "LAN interfaces"
 msgstr "局域网接口"
 
 msgid "Latest release: %s (installed: %s)"
 msgstr "最新版本：%s（已安装：%s）"
+
+msgid "Local"
+msgstr "本地"
 
 msgid "Log"
 msgstr "日志"
@@ -240,17 +309,32 @@ msgstr "名称"
 msgid "Nameservers"
 msgstr "DNS 服务器"
 
+msgid "Next"
+msgstr "下一步"
+
 msgid "No Concord build is published for %s. Build one yourself and set the core path."
 msgstr "Concord 没有发布 %s 的版本，请自行编译并填写内核路径。"
 
 msgid "No log entries yet."
 msgstr "暂无日志。"
 
+msgid "No proxy-groups"
+msgstr "缺少 proxy-groups 分组"
+
+msgid "No rules"
+msgstr "缺少 rules 规则"
+
+msgid "No subscription has been downloaded yet"
+msgstr "还没有已下载的订阅"
+
 msgid "No template"
 msgstr "不使用模版"
 
 msgid "No warnings"
 msgstr "没有警告"
+
+msgid "Not a Mihomo config: the top level must be a mapping"
+msgstr "不是 Mihomo 配置：顶层必须是键值映射"
 
 msgid "Not downloaded"
 msgstr "未下载"
@@ -266,6 +350,12 @@ msgstr "未安装。"
 
 msgid "Not running, see the log"
 msgstr "未运行，请查看日志"
+
+msgid "Only used while subscription templates are enabled."
+msgstr "只在启用订阅模版时生效。"
+
+msgid "Optional. A template imported from a URL can be downloaded again with Update."
+msgstr "可留空。从网址导入的模版可以点「更新」重新下载。"
 
 msgid "Overview"
 msgstr "概览"
@@ -306,6 +396,9 @@ msgstr "代理路由器自身"
 msgid "Put it on USB storage if flash is small; the core is about 30 MB."
 msgstr "内核约 30 MB，闪存小的话放到 U 盘上。"
 
+msgid "Reading the template…"
+msgstr "正在读取模版…"
+
 msgid "Recover domains from HTTP, TLS and QUIC. Useful in redir-host mode."
 msgstr "从 HTTP、TLS、QUIC 中还原域名，redir-host 模式下有用。"
 
@@ -314,6 +407,18 @@ msgstr "把发往其他 DNS 服务器的查询重定向回 dnsmasq。"
 
 msgid "Release repository"
 msgstr "发布仓库"
+
+msgid "Removed %d nodes, %d node providers and all comments. %d groups (%d hold nodes), %d rules; %d rules that pointed at a node now point at a group that holds nodes."
+msgstr "已去掉 %d 个节点、%d 个节点集合和所有注释；共 %d 个分组（%d 个放节点）、%d 条规则，其中 %d 条原本指向节点的规则已改指向放节点的分组。"
+
+msgid "Rename"
+msgstr "重命名"
+
+msgid "Repeated group name: %s"
+msgstr "分组名重复: %s"
+
+msgid "Replace the proxy groups and rules of a subscription with those of a template, keeping its nodes. The subscription file is never changed: turn this off to run it as written."
+msgstr "开启后，订阅里的分组和分流规则会换成模版里的，节点保持不变。订阅文件本身不会被修改，关闭后按订阅原样运行。"
 
 msgid "Respect rules"
 msgstr "遵守规则"
@@ -327,14 +432,35 @@ msgstr "路由表"
 msgid "Rule"
 msgstr "规则"
 
+msgid "Rule points to a group that does not exist: %s → %s"
+msgstr "规则指向不存在的分组: %s → %s"
+
 msgid "Running (PID %d)"
 msgstr "运行中（PID %d）"
+
+msgid "Russia"
+msgstr "俄罗斯"
+
+msgid "Save"
+msgstr "保存"
+
+msgid "Save template"
+msgstr "保存模版"
 
 msgid "Send queries through the rules. Turn on when the nameservers are outside your country."
 msgstr "DNS 查询按规则分流。使用境外 DNS 时请打开。"
 
+msgid "Set as default"
+msgstr "设为全局模版"
+
+msgid "Set as the default template. Save & Apply to use it."
+msgstr "已设为全局模版，保存并应用后生效。"
+
 msgid "Settings"
 msgstr "设置"
+
+msgid "Source"
+msgstr "来源"
 
 msgid "Start"
 msgstr "启动"
@@ -369,8 +495,14 @@ msgstr "除 proxies 和 proxy-providers 取自订阅外，其余设置都用模�
 msgid "Template"
 msgstr "模版"
 
+msgid "Template URL"
+msgstr "输入模版 URL"
+
 msgid "Template overrides other settings"
 msgstr "模版覆盖其它设置"
+
+msgid "Template saved"
+msgstr "模版已保存"
 
 msgid "Template updated"
 msgstr "模版已更新"
@@ -380,6 +512,24 @@ msgstr "测速"
 
 msgid "The controller is plain HTTP; open LuCI over HTTP to see live data."
 msgstr "控制接口是 HTTP，请用 HTTP 打开 LuCI 查看实时数据。"
+
+msgid "The name is longer than 64 characters"
+msgstr "模版名称不能超过 64 个字符"
+
+msgid "The nodes are removed; the groups and rules become the template."
+msgstr "去掉订阅里的节点，用它的分组和分流规则生成模版。"
+
+msgid "The proxies of a group must be a list: %s"
+msgstr "分组的 proxies 必须是列表: %s"
+
+msgid "The template is empty"
+msgstr "模版内容为空"
+
+msgid "The template is larger than 2 MB"
+msgstr "模版超过 2 MB"
+
+msgid "The template needs a name"
+msgstr "模版名称不能为空"
 
 msgid "Traffic"
 msgstr "流量"
@@ -414,8 +564,26 @@ msgstr "上传"
 msgid "Upload core file"
 msgstr "上传内核文件"
 
+msgid "Upload request failed: %s"
+msgstr "上传失败：%s"
+
 msgid "Uploaded file"
 msgstr "上传的文件"
+
+msgid "Use it for every subscription that has no template of its own"
+msgstr "没有单独指定模版的订阅都使用它"
+
+msgid "Used by every subscription that has no template of its own. A subscription can pick another template, or none, in its settings."
+msgstr "没有单独指定模版的订阅都使用它。可以在订阅的「编辑」里为单个订阅指定其它模版，或设为不使用。"
+
+msgid "View"
+msgstr "查看"
+
+msgid "View template: %s"
+msgstr "查看模版：%s"
+
+msgid "YAML parse error: %s"
+msgstr "YAML 解析失败: %s"
 
 msgid "expires %s"
 msgstr "%s 到期"

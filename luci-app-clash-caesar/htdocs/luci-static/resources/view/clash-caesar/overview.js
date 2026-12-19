@@ -24,7 +24,11 @@ return view.extend({
 			return [this.row(_('Error'), st.error)];
 		const pid = uci.get('clash-caesar', 'main', 'profile');
 		const p = pid ? uci.get('clash-caesar', pid) : null;
-		const tpl = (p && p.template) || uci.get('clash-caesar', 'main', 'template') || 'cn';
+		// Same resolution as template_file in caesar.sh: off, own choice, default, built-in.
+		const isTpl = (v) => ['none', 'builtin', 'cn', 'ru', 'ir'].indexOf(v) > -1 || uci.get('clash-caesar', v) != null;
+		const own = p && p.template, def = uci.get('clash-caesar', 'main', 'template') || 'builtin';
+		const tpl = uci.get('clash-caesar', 'main', 'template_enabled') !== '1' ? 'none'
+			: own && isTpl(own) ? own : isTpl(def) ? def : 'builtin';
 		const info = p && st.profiles ? st.profiles[pid] : null;
 		return [
 			this.row(_('Status'), st.running
@@ -35,7 +39,7 @@ return view.extend({
 				: E('span', {}, [_('Not installed. '), E('a', { 'href': L.url('admin/services/clash-caesar/settings') }, _('Install it on the Settings page'))])),
 			this.row(_('Memory'), st.running ? cc.bytes(st.rss_kb * 1024) : '-'),
 			this.row(_('Profile'), p
-				? '%s · %s%s'.format(p.name || pid, tpl === 'none' ? _('no template') : _('template %s').format(tpl),
+				? '%s · %s%s'.format(p.name || pid, tpl === 'none' ? _('no template') : _('template %s').format(cc.templateLabel(tpl)),
 					info && info.userinfo ? ' · ' + cc.userinfo(info.userinfo) : '')
 				: E('a', { 'href': L.url('admin/services/clash-caesar/profiles') }, _('Add a subscription'))),
 			this.row(_('Transparent proxy'), st.running

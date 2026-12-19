@@ -53,8 +53,12 @@ make package/clash-caesar/compile package/luci-app-clash-caesar/compile V=s
 订阅文件原样保存在 `/etc/clash-caesar/profiles/`。生成时 `yaml.awk` 按顶层键整块取舍，不需要 YAML 解析器：
 
 1. 去掉插件接管的键：端口、`allow-lan`、`external-controller*`、`secret`、`mode`、`log-level`、`ipv6`、`dns`、`tun`、`profile`、`routing-mark`、`interface-name` 等（完整列表见 `caesar.sh` 的 `MANAGED`）。
-2. 套模版（与桌面版、m-ui 同一套规则）：默认只替换 `proxy-groups`、`rules`、`rule-providers`、`sub-rules`；开了「模版覆盖其它设置」则只从订阅取 `proxies`、`proxy-providers`。模版里的 `include-all-proxies` 改成 `include-all`。内置模版由 `tools/gen-templates.cjs` 从桌面版源码生成，改内置模版后重新生成。
+2. 套模版（与桌面版、m-ui 同一套规则）：和桌面版一样，模版功能默认关闭，订阅按原样运行；在「订阅」页打开「启用订阅模版」后，没单独指定模版的订阅用「全局模版」（默认是内置模版，地区 cn/ru/ir 可选），单个订阅也可以另选模版或设为不使用；删掉的模版按「跟随全局」处理，删掉的全局模版回落到内置模版。套模版时默认只替换 `proxy-groups`、`rules`、`rule-providers`、`sub-rules`；开了「模版覆盖其它设置」则只从订阅取 `proxies`、`proxy-providers`。模版里的 `include-all-proxies` 改成 `include-all`。内置模版由 `tools/gen-templates.cjs` 从桌面版源码生成，改内置模版后重新生成。
 3. 追加插件生成的段：端口、控制接口（`0.0.0.0:9090` + 随机密钥 + CORS）、`routing-mark`、`find-process-mode: off`、`store-selected`/`store-fake-ip`、DNS（fake-ip 或 redir-host）、可选嗅探。
+
+**自定义模版**（与桌面版、m-ui 相同）：可以从网址导入、从文件导入、从已下载的订阅生成。导入时清理：去掉 `proxies`、`proxy-providers` 和所有注释；原来列了节点或从节点集合取节点的分组标记为 `include-all-proxies`；直接指向节点的规则改指向第一个放节点的分组，并显示清理统计。导入后可以查看、编辑（只校验不清理）、重命名、设为全局模版、删除；内置模版可以查看。比桌面版多一项：从网址导入的模版记住网址，可以点「更新」重新下载（同样清理）。
+
+路由器上没有 YAML 解析器，清理和校验在浏览器里做：LuCI 按需加载 `js-yaml`（`clash-caesar/js-yaml.lib`，命名成 `.lib` 是为了不被 SDK 的 jsmin 再压缩一遍），逻辑在 `tools/clash_caesar_template.js`，从桌面版 `subTemplate.ts` 移植；路由器只负责下载原文（`caesar.sh fetch_template`）和保存浏览器传回的结果（`save_template`，会再检查不含节点）。
 
 订阅、模版更新和不涉及进程/端口/防火墙的设置改动，都对内核发 SIGHUP 热重载（Concord 重载失败会保留旧配置），局域网连接不断；改端口、透明代理、DNS 模式等才重启服务。
 
@@ -76,3 +80,5 @@ make package/clash-caesar/compile package/luci-app-clash-caesar/compile V=s
 ## 许可
 
 GPL-3.0-or-later。内置模版规则与 Clash Caesar 桌面版、m-ui 一致。
+
+附带的 [js-yaml](https://github.com/nodeca/js-yaml) 4.3.2 使用 MIT 许可。

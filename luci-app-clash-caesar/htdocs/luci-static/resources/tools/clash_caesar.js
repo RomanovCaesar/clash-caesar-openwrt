@@ -3,6 +3,7 @@
 'require fs';
 'require uci';
 'require ui';
+'require request';
 
 const HELPER = '/usr/share/clash-caesar/caesar.sh';
 
@@ -99,13 +100,46 @@ return baseclass.extend({
 		});
 	},
 
-	templateChoices(o, withNone) {
-		o.value('cn', _('Built-in: China (cn)'));
-		o.value('ru', _('Built-in: Russia (ru)'));
-		o.value('ir', _('Built-in: Iran (ir)'));
-		if (withNone !== false)
-			o.value('none', _('No template'));
+	VARIANTS: [['cn', _('China mainland')], ['ru', _('Russia')], ['ir', _('Iran')]],
+
+	// Choices of a template select: the built-in template, imported ones, none.
+	templateChoices(o) {
+		o.value('builtin', _('Built-in template'));
 		uci.sections('clash-caesar', 'template').forEach((t) => o.value(t['.name'], t.name || t['.name']));
+		o.value('none', _('No template'));
+	},
+
+	// Readable name of a template value ('' = follow the default).
+	templateLabel(v) {
+		if (!v)
+			return _('Default');
+		if (v === 'none')
+			return _('No template');
+		if (v === 'builtin') {
+			const r = this.VARIANTS.filter((x) => x[0] === (uci.get('clash-caesar', 'main', 'template_variant') || 'cn'))[0];
+			return _('Built-in template') + (r ? ' (' + r[1] + ')' : '');
+		}
+		if (v === 'cn' || v === 'ru' || v === 'ir')
+			return _('Built-in template') + ' (' + v + ')';
+		return uci.get('clash-caesar', v, 'name') || v;
+	},
+
+	// Whole file from the router, past the ubus message size limit.
+	readFile(path) {
+		return fs.read_direct(path).then((t) => t == null ? '' : String(t));
+	},
+
+	// Text to a file on the router (the ACL names the paths).
+	writeFile(path, text) {
+		const data = new FormData();
+		data.append('sessionid', L.env.sessionid);
+		data.append('filename', path);
+		data.append('filedata', new Blob([text], { type: 'application/octet-stream' }));
+		return request.post(L.env.cgi_base + '/cgi-upload', data).then((res) => {
+			const reply = res.json();
+			if (L.isObject(reply) && reply.failure)
+				throw new Error(_('Upload request failed: %s').format(reply.message));
+		});
 	},
 
 	bytes(n) {

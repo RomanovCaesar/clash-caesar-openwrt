@@ -33,6 +33,9 @@ load() {
 	config_get REPO main core_repo mocchen/concord
 	config_get HOMEDIR main home_dir "$ETC/data"
 	config_get PROFILE main profile ''
+	config_get_bool TEMPLATES main template_enabled 0
+	config_get VARIANT main template_variant cn
+	case "$VARIANT" in cn|ru|ir) ;; *) VARIANT=cn ;; esac
 	config_get_bool OVERRIDE main template_override 0
 	config_get MODE main mode rule
 	config_get LOG_LEVEL main log_level warning
@@ -79,18 +82,45 @@ check_yaml() {
 	echo "$keys" | grep -qxE "$2" || { echo "$3"; return 1; }
 }
 check_profile() { check_yaml "$1" 'proxies|proxy-providers' 'Not a Clash profile: no proxies or proxy-providers (share-link and base64 lists are not supported)'; }
-check_template() { check_yaml "$1" 'proxy-groups|rules' 'Not a template: no proxy-groups or rules'; }
+check_template() {
+	local keys
+	check_yaml "$1" 'proxy-groups|rules' 'Not a template: no proxy-groups or rules' || return 1
+	# Saved templates hold no nodes: those always come from the subscription.
+	keys=$(yaml_awk -v op=keys "$1")
+	! echo "$keys" | grep -qxE 'proxies|proxy-providers' || { echo "A template cannot contain nodes (proxies, proxy-providers)"; return 1; }
+}
 
-# Template file for a profile section, empty for none.
+# Template file for a profile section, empty for none. As in the desktop app and m-ui:
+# - templates off: none, the profile runs exactly as the subscription wrote it;
+# - a profile follows the default template unless it names its own (or none);
+# - a template that was deleted counts as "follow the default"; a deleted default is the built-in one.
 template_file() {
 	local t
+	[ "$TEMPLATES" = 1 ] || return 0
 	config_get t "$1" template ''
-	[ -n "$t" ] || config_get t main template cn
-	case "$t" in
+	if [ -n "$t" ] && _template_path "$t"; then return 0; fi
+	config_get t main template builtin
+	_template_path "$t" || _template_path builtin
+}
+_template_path() {
+	case "$1" in
 		none) ;;
-		cn|ru|ir) echo "$SHARE/templates/$t.yaml" ;;
-		*) echo "$ETC/templates/$t.yaml" ;;
+		builtin) echo "$SHARE/templates/$VARIANT.yaml" ;;
+		cn|ru|ir) echo "$SHARE/templates/$1.yaml" ;;  # 0.1.0 configs
+		*) [ "$(uci -q get "clash-caesar.$1")" = template ] || return 1
+		   echo "$ETC/templates/$1.yaml" ;;
 	esac
+}
+
+# Drop files of profiles and templates whose section was deleted.
+tidy_files() {
+	local f s
+	for f in "$ETC"/profiles/*.yaml "$ETC"/templates/*.yaml; do
+		[ -e "$f" ] || continue
+		s=${f##*/}
+		s=${s%.yaml}
+		[ -n "$(uci -q get "clash-caesar.$s")" ] || rm -f "$f" "${f%.yaml}.info"
+	done
 }
 
 LIST_N=0
@@ -161,6 +191,7 @@ generate() {
 	tpl=$(template_file "$PROFILE")
 	[ -z "$tpl" ] || [ -s "$tpl" ] || die "Template file missing: $tpl (update the template)"
 	[ "$SNIFFER" = 1 ] && managed="$managed,sniffer"
+	tidy_files
 	ensure_secret
 	mkdir -p "$RUN" && chmod 700 "$RUN"
 	{
@@ -626,17 +657,45 @@ import_profile() {
 	return 0
 }
 
-update_template() {
-	local sid=$1 url tmp msg
-	config_get url "$sid" url
-	[ -n "$url" ] || die "The template has no URL"
-	mkdir -p "$RUN" "$ETC/templates"
-	tmp=$RUN/tpl.$sid
-	fetch "$url" "$tmp" "$(profile_ua)" || { rm -f "$tmp"; die "Download failed"; }
-	msg=$(check_template "$tmp") || { rm -f "$tmp"; die "Rejected: $msg"; }
-	mv "$tmp" "$ETC/templates/$sid.yaml"
-	log "Template $sid updated"
-	hup
+# Templates are cleaned in the browser (LuCI loads a YAML parser, as the desktop app and m-ui
+# clean with theirs): the router only downloads the raw file and stores what the page sends back.
+TEMPLATE_RAW=/var/run/clash-caesar/template.raw
+TEMPLATE_UPLOAD=/tmp/clash-caesar-template.yaml
+
+fetch_template() {
+	case "$1" in http://*|https://*) ;; *) die "Must start with http:// or https://" ;; esac
+	mkdir -p "$RUN"
+	rm -f "$TEMPLATE_RAW"
+	fetch "$1" "$TEMPLATE_RAW.tmp" "$(profile_ua)" || { rm -f "$TEMPLATE_RAW.tmp"; die "Download failed"; }
+	[ "$(wc -c < "$TEMPLATE_RAW.tmp")" -le 2097152 ] || { rm -f "$TEMPLATE_RAW.tmp"; die "The template is larger than 2 MB"; }
+	mv "$TEMPLATE_RAW.tmp" "$TEMPLATE_RAW"
+	echo "Downloaded $(wc -c < "$TEMPLATE_RAW") bytes"
+}
+
+# save_template <sid|new> [name] [url]: store the uploaded template; "new" adds the section too.
+# Committed at once, like importing in the desktop app.
+save_template() {
+	local sid=$1 msg
+	[ -s "$TEMPLATE_UPLOAD" ] || die "Nothing was uploaded"
+	msg=$(check_template "$TEMPLATE_UPLOAD") || { rm -f "$TEMPLATE_UPLOAD"; die "Rejected: $msg"; }
+	if [ "$sid" = new ]; then
+		[ -n "$2" ] || { rm -f "$TEMPLATE_UPLOAD"; die "The template needs a name"; }
+		sid=$(uci add clash-caesar template) || die "Cannot add the template"
+		uci set "clash-caesar.$sid.name=$2"
+		[ -z "$3" ] || uci set "clash-caesar.$sid.url=$3"
+		uci commit clash-caesar
+	else
+		[ "$(uci -q get "clash-caesar.$sid")" = template ] || { rm -f "$TEMPLATE_UPLOAD"; die "No such template"; }
+	fi
+	mkdir -p "$ETC/templates"
+	mv "$TEMPLATE_UPLOAD" "$ETC/templates/$sid.yaml"
+	rm -f "$TEMPLATE_RAW"
+	log "Template $sid saved"
+	echo "$sid"
+	# Reload only when the running profile uses it.
+	load
+	[ "$(template_file "$PROFILE")" = "$ETC/templates/$sid.yaml" ] && hup >&2
+	return 0
 }
 
 _auto() {
@@ -860,7 +919,8 @@ main() {
 		status) status ;;
 		update_profile) valid_sid "$1"; update_profile "$1" ;;
 		import_profile) valid_sid "$1"; import_profile "$1" /tmp/clash-caesar-upload.yaml ;;
-		update_template) valid_sid "$1"; update_template "$1" ;;
+		fetch_template) fetch_template "$1" ;;
+		save_template) [ "$1" = new ] || valid_sid "$1"; save_template "$1" "$2" "$3" ;;
 		auto_update) auto_update ;;
 		core_latest) core_latest ;;
 		core_update) core_update "$1" ;;
@@ -877,7 +937,7 @@ main() {
 		launch) launch ;;
 		geo_update) geo_update ;;
 		*)
-			echo "Usage: $0 {status|check|generate|update_profile <sid>|import_profile <sid>|update_template <sid>|core_latest|core_update [tag]|geo_update|set_mode <mode>|service <start|stop|restart>|log [n]}" >&2
+			echo "Usage: $0 {status|check|generate|update_profile <sid>|import_profile <sid>|fetch_template <url>|save_template <sid|new> [name] [url]|core_latest|core_update [tag]|geo_update|set_mode <mode>|service <start|stop|restart>|log [n]}" >&2
 			exit 1 ;;
 	esac
 }

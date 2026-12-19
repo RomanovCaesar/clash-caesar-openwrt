@@ -16,7 +16,19 @@ msgstr ""
 msgid "0 turns it off."
 msgstr ""
 
-msgid "A template is a Clash YAML with proxy-groups and rules. Groups marked include-all or include-all-proxies receive every node."
+msgid "A group in proxy-groups has no name"
+msgstr ""
+
+msgid "A rule is not a string"
+msgstr ""
+
+msgid "A rule points at a node, but no group can hold nodes: %s"
+msgstr ""
+
+msgid "A template cannot contain nodes (proxies, proxy-providers)"
+msgstr ""
+
+msgid "A template is a Clash YAML with proxy-groups and rules. Importing removes the nodes and comments, and marks the groups that receive nodes with include-all-proxies."
 msgstr ""
 
 msgid "Active profile"
@@ -37,19 +49,22 @@ msgstr ""
 msgid "Bootstrap nameservers"
 msgstr ""
 
-msgid "Built-in: China (cn)"
+msgid "Built-in template"
 msgstr ""
 
-msgid "Built-in: Iran (ir)"
-msgstr ""
-
-msgid "Built-in: Russia (ru)"
+msgid "Built-in template region"
 msgstr ""
 
 msgid "Bypass MAC addresses"
 msgstr ""
 
 msgid "Bypass source addresses"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Cannot load the YAML parser"
 msgstr ""
 
 msgid "Cannot reach the core controller (%s). Is Clash Caesar running?"
@@ -64,10 +79,16 @@ msgstr ""
 msgid "Checking…"
 msgstr ""
 
+msgid "China mainland"
+msgstr ""
+
 msgid "Clash Caesar"
 msgstr ""
 
 msgid "Clash REST API, also usable by dashboards such as zashboard or metacubexd."
+msgstr ""
+
+msgid "Close"
 msgstr ""
 
 msgid "Command failed (%d)"
@@ -136,7 +157,19 @@ msgstr ""
 msgid "Downloading…"
 msgstr ""
 
+msgid "Edit content"
+msgstr ""
+
+msgid "Edit template: %s"
+msgstr ""
+
+msgid "Empty group: %s"
+msgstr ""
+
 msgid "Enable"
+msgstr ""
+
+msgid "Enable subscription templates"
 msgstr ""
 
 msgid "Error"
@@ -157,6 +190,12 @@ msgstr ""
 msgid "Firewall"
 msgstr ""
 
+msgid "Generate a template from a subscription"
+msgstr ""
+
+msgid "Generate from subscription"
+msgstr ""
+
 msgid "GeoSite / GeoIP / ASN databases the profile uses, from MetaCubeX/meta-rules-dat: GitHub first, the jsDelivr mirror when GitHub fails."
 msgstr ""
 
@@ -175,6 +214,15 @@ msgstr ""
 msgid "Global"
 msgstr ""
 
+msgid "Group name missing or repeated: %s"
+msgstr ""
+
+msgid "Group refers to a group or node that does not exist: %s → %s"
+msgstr ""
+
+msgid "Group without type: %s"
+msgstr ""
+
 msgid "HTTP and SOCKS5 for LAN devices."
 msgstr ""
 
@@ -185,6 +233,18 @@ msgid "Hijack LAN DNS"
 msgstr ""
 
 msgid "IPv6"
+msgstr ""
+
+msgid "Import"
+msgstr ""
+
+msgid "Import failed: %s"
+msgstr ""
+
+msgid "Import from file"
+msgstr ""
+
+msgid "Import subscription template"
 msgstr ""
 
 msgid "Install core"
@@ -202,10 +262,19 @@ msgstr ""
 msgid "Installing…"
 msgstr ""
 
+msgid "Invalid rule: %s"
+msgstr ""
+
+msgid "Iran"
+msgstr ""
+
 msgid "LAN interfaces"
 msgstr ""
 
 msgid "Latest release: %s (installed: %s)"
+msgstr ""
+
+msgid "Local"
 msgstr ""
 
 msgid "Log"
@@ -238,16 +307,31 @@ msgstr ""
 msgid "Nameservers"
 msgstr ""
 
+msgid "Next"
+msgstr ""
+
 msgid "No Concord build is published for %s. Build one yourself and set the core path."
 msgstr ""
 
 msgid "No log entries yet."
 msgstr ""
 
+msgid "No proxy-groups"
+msgstr ""
+
+msgid "No rules"
+msgstr ""
+
+msgid "No subscription has been downloaded yet"
+msgstr ""
+
 msgid "No template"
 msgstr ""
 
 msgid "No warnings"
+msgstr ""
+
+msgid "Not a Mihomo config: the top level must be a mapping"
 msgstr ""
 
 msgid "Not downloaded"
@@ -263,6 +347,12 @@ msgid "Not installed. "
 msgstr ""
 
 msgid "Not running, see the log"
+msgstr ""
+
+msgid "Only used while subscription templates are enabled."
+msgstr ""
+
+msgid "Optional. A template imported from a URL can be downloaded again with Update."
 msgstr ""
 
 msgid "Overview"
@@ -304,6 +394,9 @@ msgstr ""
 msgid "Put it on USB storage if flash is small; the core is about 30 MB."
 msgstr ""
 
+msgid "Reading the template…"
+msgstr ""
+
 msgid "Recover domains from HTTP, TLS and QUIC. Useful in redir-host mode."
 msgstr ""
 
@@ -311,6 +404,18 @@ msgid "Redirect DNS sent to other servers back to dnsmasq."
 msgstr ""
 
 msgid "Release repository"
+msgstr ""
+
+msgid "Removed %d nodes, %d node providers and all comments. %d groups (%d hold nodes), %d rules; %d rules that pointed at a node now point at a group that holds nodes."
+msgstr ""
+
+msgid "Rename"
+msgstr ""
+
+msgid "Repeated group name: %s"
+msgstr ""
+
+msgid "Replace the proxy groups and rules of a subscription with those of a template, keeping its nodes. The subscription file is never changed: turn this off to run it as written."
 msgstr ""
 
 msgid "Respect rules"
@@ -325,13 +430,34 @@ msgstr ""
 msgid "Rule"
 msgstr ""
 
+msgid "Rule points to a group that does not exist: %s → %s"
+msgstr ""
+
 msgid "Running (PID %d)"
+msgstr ""
+
+msgid "Russia"
+msgstr ""
+
+msgid "Save"
+msgstr ""
+
+msgid "Save template"
 msgstr ""
 
 msgid "Send queries through the rules. Turn on when the nameservers are outside your country."
 msgstr ""
 
+msgid "Set as default"
+msgstr ""
+
+msgid "Set as the default template. Save & Apply to use it."
+msgstr ""
+
 msgid "Settings"
+msgstr ""
+
+msgid "Source"
 msgstr ""
 
 msgid "Start"
@@ -367,7 +493,13 @@ msgstr ""
 msgid "Template"
 msgstr ""
 
+msgid "Template URL"
+msgstr ""
+
 msgid "Template overrides other settings"
+msgstr ""
+
+msgid "Template saved"
 msgstr ""
 
 msgid "Template updated"
@@ -377,6 +509,24 @@ msgid "Test latency"
 msgstr ""
 
 msgid "The controller is plain HTTP; open LuCI over HTTP to see live data."
+msgstr ""
+
+msgid "The name is longer than 64 characters"
+msgstr ""
+
+msgid "The nodes are removed; the groups and rules become the template."
+msgstr ""
+
+msgid "The proxies of a group must be a list: %s"
+msgstr ""
+
+msgid "The template is empty"
+msgstr ""
+
+msgid "The template is larger than 2 MB"
+msgstr ""
+
+msgid "The template needs a name"
 msgstr ""
 
 msgid "Traffic"
@@ -412,7 +562,25 @@ msgstr ""
 msgid "Upload core file"
 msgstr ""
 
+msgid "Upload request failed: %s"
+msgstr ""
+
 msgid "Uploaded file"
+msgstr ""
+
+msgid "Use it for every subscription that has no template of its own"
+msgstr ""
+
+msgid "Used by every subscription that has no template of its own. A subscription can pick another template, or none, in its settings."
+msgstr ""
+
+msgid "View"
+msgstr ""
+
+msgid "View template: %s"
+msgstr ""
+
+msgid "YAML parse error: %s"
 msgstr ""
 
 msgid "expires %s"

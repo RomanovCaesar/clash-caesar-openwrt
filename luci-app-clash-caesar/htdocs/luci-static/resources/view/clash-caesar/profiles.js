@@ -6,6 +6,8 @@
 'require tools.clash_caesar as cc';
 
 const UPLOAD = '/tmp/clash-caesar-upload.yaml';
+// Not a /.../ literal: the SDK's jsmin reads the // in it as a comment after =>.
+const HTTP_URL = new RegExp('^https?://');
 
 return view.extend({
 	load() {
@@ -68,7 +70,7 @@ return view.extend({
 		o = s.option(form.Value, 'url', _('URL'));
 		o.depends('type', 'url');
 		o.modalonly = true;
-		o.validate = (sid, v) => !v || /^https?:\/\//.test(v) || _('Must start with http:// or https://');
+		o.validate = (sid, v) => !v || HTTP_URL.test(v) || _('Must start with http:// or https://');
 
 		o = s.option(form.ListValue, 'template', _('Template'));
 		o.value('', _('Default'));
@@ -111,7 +113,7 @@ return view.extend({
 		o.rmempty = false;
 		o = s.option(form.Value, 'url', _('URL'));
 		o.rmempty = false;
-		o.validate = (sid, v) => /^https?:\/\//.test(v || '') || _('Must start with http:// or https://');
+		o.validate = (sid, v) => HTTP_URL.test(v || '') || _('Must start with http:// or https://');
 		o.modalonly = true;
 
 		o = s.option(form.DummyValue, '_info', _('Status'));

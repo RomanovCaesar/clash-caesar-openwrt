@@ -1,0 +1,33 @@
+{
+	"admin/services/clash-caesar": {
+		"title": "Clash Caesar",
+		"order": 10,
+		"action": { "type": "firstchild" },
+		"depends": { "acl": [ "luci-app-clash-caesar" ], "uci": { "clash-caesar": true } }
+	},
+	"admin/services/clash-caesar/overview": {
+		"title": "Overview",
+		"order": 1,
+		"action": { "type": "view", "path": "clash-caesar/overview" }
+	},
+	"admin/services/clash-caesar/proxies": {
+		"title": "Proxy groups",
+		"order": 2,
+		"action": { "type": "view", "path": "clash-caesar/proxies" }
+	},
+	"admin/services/clash-caesar/profiles": {
+		"title": "Profiles",
+		"order": 3,
+		"action": { "type": "view", "path": "clash-caesar/profiles" }
+	},
+	"admin/services/clash-caesar/settings": {
+		"title": "Settings",
+		"order": 4,
+		"action": { "type": "view", "path": "clash-caesar/settings" }
+	},
+	"admin/services/clash-caesar/log": {
+		"title": "Log",
+		"order": 5,
+		"action": { "type": "view", "path": "clash-caesar/log" }
+	}
+}

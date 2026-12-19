@@ -1,0 +1,7 @@
+#!/bin/sh
+# Interface changes can drop the TPROXY route table; put it back while the core runs,
+# and start a core that gave up because the network was not ready.
+[ "$ACTION" = ifup ] || exit 0
+/usr/share/clash-caesar/caesar.sh route
+/usr/share/clash-caesar/caesar.sh wake
+exit 0

@@ -1,0 +1,160 @@
+'use strict';
+'require view';
+'require form';
+'require ui';
+'require uci';
+'require tools.clash_caesar as cc';
+
+return view.extend({
+	load() {
+		return Promise.all([uci.load('clash-caesar'), cc.status().catch(() => ({}))]);
+	},
+
+	coreWidget(st) {
+		const out = E('div', { 'style': 'margin-top:.5em;white-space:pre-wrap' });
+		const show = (t) => { out.textContent = t; };
+		const label = st.core_exists ? (st.core_version || _('installed (unknown version)')) : _('Not installed');
+		const check = E('button', { 'class': 'cbi-button' }, _('Check for updates'));
+		const install = E('button', { 'class': 'cbi-button cbi-button-action' }, st.core_exists ? _('Update core') : _('Install core'));
+		const upload = E('button', { 'class': 'cbi-button' }, _('Upload core file'));
+
+		check.addEventListener('click', ui.createHandlerFn(this, () => {
+			show(_('Checking…'));
+			return cc.execJSON(['core_latest']).then((r) => show(r.tag === r.current
+				? _('%s is the latest release.').format(r.tag)
+				: _('Latest release: %s (installed: %s)').format(r.tag, r.current || '-')), (e) => show(e.message));
+		}));
+		install.addEventListener('click', ui.createHandlerFn(this, () => {
+			if (!st.asset) {
+				show(_('No Concord build is published for %s. Build one yourself and set the core path.').format(st.arch));
+				return;
+			}
+			show(_('Downloading…'));
+			return cc.job('core', ['core_update'], (log) => show(log))
+				.then(() => { show(_('Installed. Reload the page to see the new version.')); },
+					(e) => show(e.message));
+		}));
+
+		upload.addEventListener('click', ui.createHandlerFn(this, () =>
+			ui.uploadFile('/tmp/clash-caesar-core').then(() => {
+				show(_('Installing…'));
+				return cc.exec(['core_install']);
+			}).then(() => show(_('Installed. Reload the page to see the new version.')), (e) => show(e.message))));
+
+		return E('div', {}, [
+			E('div', {}, _('Installed: %s · Router: %s').format(label, st.arch || '?')),
+			E('div', { 'style': 'margin-top:.5em' }, [check, ' ', install, ' ', upload]),
+			out
+		]);
+	},
+
+	geoWidget(st) {
+		const out = E('div', { 'style': 'margin-top:.5em;white-space:pre-wrap' });
+		const files = Object.keys(st.geo || {});
+		const list = files.length
+			? files.map((f) => '%s · %s · %s'.format(f, cc.date(st.geo[f].mtime), cc.bytes(st.geo[f].size))).join('\n')
+			: _('Not downloaded yet: the profile\'s first start fetches what it needs.');
+		const update = E('button', { 'class': 'cbi-button cbi-button-action' }, _('Update geodata'));
+		update.addEventListener('click', ui.createHandlerFn(this, () => {
+			out.textContent = _('Downloading…');
+			return cc.job('geo', ['geo_update'], (log) => { out.textContent = log; })
+				.then((log) => { out.textContent = (log || '').trim() || _('Done'); },
+					(e) => { out.textContent = e.message; });
+		}));
+		return E('div', {}, [
+			E('div', { 'style': 'white-space:pre-wrap' }, list),
+			E('div', { 'style': 'margin-top:.5em' }, [update]),
+			out
+		]);
+	},
+
+	render(data) {
+		const st = data[1] || {};
+		const m = new form.Map('clash-caesar', _('Settings'));
+
+		let s = m.section(form.NamedSection, 'main', 'caesar');
+		s.tab('basic', _('Basic'));
+		s.tab('ports', _('Ports'));
+		s.tab('core', _('Core'));
+
+		let o = s.taboption('basic', form.Flag, 'enabled', _('Enable'));
+		o = s.taboption('basic', form.ListValue, 'mode', _('Mode'));
+		o.value('rule', _('Rule'));
+		o.value('global', _('Global'));
+		o.value('direct', _('Direct'));
+		o = s.taboption('basic', form.ListValue, 'log_level', _('Log level'));
+		['silent', 'error', 'warning', 'info', 'debug'].forEach((l) => o.value(l));
+		o.default = 'warning';
+		s.taboption('basic', form.Flag, 'ipv6', _('IPv6'), _('Proxy IPv6 traffic and answer AAAA queries.'));
+		s.taboption('basic', form.Flag, 'sniffer', _('Domain sniffing'), _('Recover domains from HTTP, TLS and QUIC. Useful in redir-host mode.'));
+		o = s.taboption('basic', form.Value, 'memory_limit', _('Memory limit (MiB)'), _('Turns on the core\'s memory watchdog. Empty: off.'));
+		o.datatype = 'uinteger';
+
+		s.taboption('ports', form.Value, 'mixed_port', _('Mixed port'), _('HTTP and SOCKS5 for LAN devices.')).datatype = 'port';
+		s.taboption('ports', form.Value, 'tproxy_port', _('TPROXY port')).datatype = 'port';
+		s.taboption('ports', form.Value, 'dns_port', _('DNS port')).datatype = 'port';
+		s.taboption('ports', form.Value, 'controller_port', _('Controller port'), _('Clash REST API, also usable by dashboards such as zashboard or metacubexd.')).datatype = 'port';
+		o = s.taboption('ports', form.Value, 'secret', _('Controller secret'));
+		o.password = true;
+
+		o = s.taboption('core', form.DummyValue, '_core', _('Concord core'));
+		o.render = () => E('div', { 'class': 'cbi-value' }, [
+			E('label', { 'class': 'cbi-value-title' }, _('Concord core')),
+			E('div', { 'class': 'cbi-value-field' }, this.coreWidget(st))
+		]);
+		s.taboption('core', form.Value, 'core_path', _('Core path'), _('Put it on USB storage if flash is small; the core is about 30 MB.'));
+		s.taboption('core', form.Value, 'core_repo', _('Release repository'), _('GitHub repository the core is downloaded from (owner/name).'));
+		o = s.taboption('core', form.Value, 'download_proxy', _('Download proxy'),
+			_('HTTP proxy for downloads while the core is stopped, e.g. http://192.168.1.2:7890. Needs curl. Use it, or upload the core file, when GitHub is blocked.'));
+		o.placeholder = 'http://host:port';
+		s.taboption('core', form.Value, 'home_dir', _('Data directory'), _('Geodata, provider caches and saved selections.'));
+
+		o = s.taboption('core', form.DummyValue, '_geo', _('Geodata'));
+		o.render = () => E('div', { 'class': 'cbi-value' }, [
+			E('label', { 'class': 'cbi-value-title' }, _('Geodata')),
+			E('div', { 'class': 'cbi-value-field' }, [
+				this.geoWidget(st),
+				E('div', { 'class': 'cbi-value-description' },
+					_('GeoSite / GeoIP / ASN databases the profile uses, from MetaCubeX/meta-rules-dat: GitHub first, the jsDelivr mirror when GitHub fails.'))
+			])
+		]);
+		o = s.taboption('core', form.Value, 'geo_update', _('Geodata update interval (days)'), _('0 turns automatic updates off.'));
+		o.datatype = 'uinteger';
+		o.placeholder = '7';
+
+		s = m.section(form.NamedSection, 'proxy', 'proxy', _('Transparent proxy'));
+		s.tab('basic', _('Basic'));
+		s.tab('advanced', _('Advanced'));
+		s.taboption('basic', form.Flag, 'transparent', _('Enable'), _('nftables TPROXY for LAN traffic, and dnsmasq forwards queries to the core.'));
+		s.taboption('basic', form.Flag, 'udp', _('Proxy UDP'));
+		s.taboption('basic', form.Flag, 'router_proxy', _('Proxy the router itself'));
+		s.taboption('basic', form.Flag, 'dns_hijack', _('Hijack LAN DNS'), _('Redirect DNS sent to other servers back to dnsmasq.'));
+		o = s.taboption('basic', form.DynamicList, 'lan_iface', _('LAN interfaces'));
+		o.placeholder = 'br-lan';
+		o = s.taboption('basic', form.DynamicList, 'bypass_src', _('Bypass source addresses'), _('Devices or subnets that skip the proxy.'));
+		o.datatype = 'or(ipaddr,cidr)';
+		o = s.taboption('basic', form.DynamicList, 'bypass_mac', _('Bypass MAC addresses'));
+		o.datatype = 'macaddr';
+		s.taboption('advanced', form.Value, 'fwmark', _('TPROXY mark')).placeholder = '0x162';
+		s.taboption('advanced', form.Value, 'route_table', _('Route table')).datatype = 'uinteger';
+		s.taboption('advanced', form.Value, 'routing_mark', _('Core outbound mark')).placeholder = '0x163';
+
+		s = m.section(form.NamedSection, 'dns', 'dns', _('DNS'));
+		o = s.option(form.ListValue, 'mode', _('Mode'));
+		o.value('fake-ip', 'fake-ip');
+		o.value('redir-host', 'redir-host');
+		o = s.option(form.Value, 'fake_ip_range', _('Fake-IP range'));
+		o.datatype = 'cidr4';
+		o.depends('mode', 'fake-ip');
+		s.option(form.Flag, 'respect_rules', _('Respect rules'), _('Send queries through the rules. Turn on when the nameservers are outside your country.'));
+		s.option(form.DynamicList, 'default_nameserver', _('Bootstrap nameservers'), _('Plain IP servers used to resolve the names of the servers below.'));
+		s.option(form.DynamicList, 'nameserver', _('Nameservers'));
+		s.option(form.DynamicList, 'fallback', _('Fallback nameservers'));
+		s.option(form.DynamicList, 'proxy_server_nameserver', _('Proxy server nameservers'));
+		s.option(form.DynamicList, 'direct_nameserver', _('Direct nameservers'));
+		o = s.option(form.DynamicList, 'fake_ip_filter', _('Fake-IP filter'));
+		o.depends('mode', 'fake-ip');
+
+		return m.render().then((n) => cc.branded(n));
+	}
+});

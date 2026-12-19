@@ -1,0 +1,61 @@
+name: Build
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  build:
+    name: ${{ matrix.name }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # Both packages are architecture independent: one build per package format.
+          - name: ipk (OpenWrt 24.10)
+            arch: x86_64-openwrt-24.10
+          - name: apk (OpenWrt main)
+            arch: x86_64-main
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Build with the OpenWrt SDK
+        uses: openwrt/gh-action-sdk@main
+        env:
+          ARCH: ${{ matrix.arch }}
+          FEEDNAME: caesar
+          PACKAGES: clash-caesar luci-app-clash-caesar
+          NO_REFRESH_CHECK: true
+          INDEX: 0
+
+      - name: Collect packages
+        run: |
+          mkdir -p out
+          find bin/packages -path '*/caesar/*' \( -name '*.ipk' -o -name '*.apk' \) -exec cp {} out/ \;
+          ls -l out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: packages-${{ matrix.arch }}
+          path: out/*
+          if-no-files-found: error
+
+  release:
+    if: startsWith(github.ref, 'refs/tags/v')
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: dist
+          merge-multiple: true
+      - name: Publish release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist && sha256sum * > SHA256SUMS
+          gh release create "$GITHUB_REF_NAME" * --repo "$GITHUB_REPOSITORY" --title "$GITHUB_REF_NAME" --generate-notes

@@ -1,0 +1,62 @@
+# Clash Caesar for OpenWrt
+
+在 OpenWrt 路由器上运行 [Concord](https://github.com/concord-net/concord)（Rust 重写的 mihomo 兼容内核）的控制插件。插件本身只有 shell、awk 和 LuCI 前端（JS），不带二进制，所有架构共用一个包，解压后约 60 KB。
+
+| 包 | 内容 |
+|---|---|
+| `clash-caesar` | procd 服务、配置生成（`caesar.sh` + `yaml.awk`）、nftables TPROXY、dnsmasq 转发、订阅/模版/内核下载、内置 cn/ru/ir 模版 |
+| `luci-app-clash-caesar` | LuCI 页面：概览、代理组、订阅、设置、日志（含简体中文翻译） |
+
+## 要求
+
+- OpenWrt 23.05 及以上（firewall4 / nftables、客户端渲染的 LuCI）。依赖：`firewall4 kmod-nft-tproxy ip-tiny ca-bundle uclient-fetch jsonfilter`。装了 `curl` 时会改用 curl 下载订阅，以便读取 `Subscription-Userinfo`（流量/到期）。
+- 内核：插件从 GitHub Release 下载 `concord-*-linux-<arm64|x86_64>-musl`，用同名 `.sha256` 校验后安装，默认仓库 `mocchen/concord`（设置 → 内核里可改）。路由器连不上 GitHub 时，可以在「设置 → 内核」上传内核文件，或填一个下载代理（需要 curl）。**目前只有 aarch64 和 x86_64 有 musl 版**，mipsel / armv7 路由器需要自己交叉编译后把路径填进「内核路径」。
+- Geo 数据（GeoSite / GeoIP / ASN，来自 MetaCubeX/meta-rules-dat）：内核启动前由插件按配置所需补齐，先试 GitHub，失败依次换 jsDelivr 的 cdn、fastly、testingcf 节点；每次最多 120 秒，并用发布方的 `.sha256sum` 校验。默认每 7 天更新一次，设置 → 内核里可改间隔或手动更新。
+- 空间：内核约 30–36 MB，Geo 数据约 13 MB。闪存小的机器把「内核路径」和「数据目录」放到 U 盘。
+
+## 编译
+
+把两个目录放进 OpenWrt SDK 的 `package/`（或作为 feed），然后：
+
+```sh
+make package/clash-caesar/compile package/luci-app-clash-caesar/compile V=s
+```
+
+也可以推一个 `v*` 标签，让 `.github/workflows/build.yml` 用 SDK 同时出 `.ipk`（24.10）和 `.apk`（main）并发布 Release。
+
+## 使用
+
+1. 设置 → 内核 → 安装内核。
+2. 订阅 → 添加订阅（链接或上传 YAML）→ 保存并应用 → 更新 → 在「当前订阅」里选中。
+3. 概览 → 启动。代理组页切换节点、测速；概览页切换规则/全局/直连。
+
+## 工作方式
+
+**配置生成**（`caesar.sh generate`，产物在 `/var/run/clash-caesar/config.yaml`，不写闪存）
+
+订阅文件原样保存在 `/etc/clash-caesar/profiles/`。生成时 `yaml.awk` 按顶层键整块取舍，不需要 YAML 解析器：
+
+1. 去掉插件接管的键：端口、`allow-lan`、`external-controller*`、`secret`、`mode`、`log-level`、`ipv6`、`dns`、`tun`、`profile`、`routing-mark`、`interface-name` 等（完整列表见 `caesar.sh` 的 `MANAGED`）。
+2. 套模版（与桌面版、m-ui 同一套规则）：默认只替换 `proxy-groups`、`rules`、`rule-providers`、`sub-rules`；开了「模版覆盖其它设置」则只从订阅取 `proxies`、`proxy-providers`。模版里的 `include-all-proxies` 改成 `include-all`。内置模版由 `tools/gen-templates.cjs` 从桌面版源码生成，改内置模版后重新生成。
+3. 追加插件生成的段：端口、控制接口（`0.0.0.0:9090` + 随机密钥 + CORS）、`routing-mark`、`find-process-mode: off`、`store-selected`/`store-fake-ip`、DNS（fake-ip 或 redir-host）、可选嗅探。
+
+订阅、模版更新和不涉及进程/端口/防火墙的设置改动，都对内核发 SIGHUP 热重载（Concord 重载失败会保留旧配置），局域网连接不断；改端口、透明代理、DNS 模式等才重启服务。
+
+**透明代理**（Concord 不处理 `iptables`/`auto-redirect`，由插件负责）
+
+- 独立的 `table inet clash_caesar`，不碰 fw4 的表：LAN 接口进来的 TCP/UDP（排除私有/保留地址、发往路由器本机的、回包方向、绕过名单）`tproxy` 到 7894 并打 `0x162` 标记，`ip rule fwmark 0x162 → table 162 → local default dev lo`。内核自己的出站带 `routing-mark 0x163`，不会回环。
+- `tproxy` 写在打标记之前：内核没监听时这条规则不生效，连接按原路由直连，不会被吞掉。但 dnsmasq 仍转发给内核，所以内核挂掉时 DNS 会失败，停止服务即恢复。
+- 路由器自身：默认只把发往 fake-ip 网段的连接送进内核（路由器也经 dnsmasq 拿到 fake-ip）；勾选「代理路由器自身」后全部代理。
+- DNS：在 dnsmasq 的 conf-dir 放一个 `no-resolv` + `server=127.0.0.1#7874`，停止时删除，不改 `/etc/config/dhcp`。可选把局域网发往其它 DNS 的查询重定向回 dnsmasq。
+- 防火墙和 dnsmasq 在内核端口真正监听后才接上，下载 Geo 数据期间局域网保持直连。Geo 数据补不齐时内核不启动（procd 重试，之后任一接口 ifup 时再启动），不会带着空配置运行。
+
+## 已知限制
+
+- 内核控制接口是 HTTP。用 HTTPS 打开 LuCI 时浏览器会拦截，概览的实时流量和代理组页不可用，请用 HTTP 访问 LuCI。
+- Concord 不提供 `external-ui`，想用 zashboard / metacubexd 需要自己托管页面，后端填 `http://路由器:9090` 和密钥。
+- 后端脚本的错误提示是英文。
+- 订阅必须是 Clash YAML；分享链接列表、base64 订阅不支持（订阅请求的 UA 是 `clash.caesar/v<版本> (clash.meta)`，机场一般会返回 Clash 格式）。
+
+## 许可
+
+GPL-3.0-or-later。内置模版规则与 Clash Caesar 桌面版、m-ui 一致。

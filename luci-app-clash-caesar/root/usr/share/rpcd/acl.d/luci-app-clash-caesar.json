@@ -1,0 +1,22 @@
+{
+	"luci-app-clash-caesar": {
+		"description": "Grant access to Clash Caesar",
+		"read": {
+			"uci": [ "clash-caesar" ],
+			"file": {
+				"/usr/share/clash-caesar/caesar.sh status": [ "exec" ],
+				"/usr/share/clash-caesar/caesar.sh log *": [ "exec" ],
+				"/usr/share/clash-caesar/caesar.sh job_status *": [ "exec" ]
+			}
+		},
+		"write": {
+			"uci": [ "clash-caesar" ],
+			"file": {
+				"/usr/share/clash-caesar/caesar.sh *": [ "exec" ],
+				"/tmp/clash-caesar-upload.yaml": [ "write" ],
+				"/tmp/clash-caesar-core": [ "write" ]
+			},
+			"cgi-io": [ "upload" ]
+		}
+	}
+}

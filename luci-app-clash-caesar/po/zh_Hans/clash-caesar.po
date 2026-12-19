@@ -1,0 +1,445 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: zh_Hans\n"
+
+msgid "%s is the latest release."
+msgstr "%s 已是最新版本。"
+
+msgid "%s of %s"
+msgstr "已用 %s / 共 %s"
+
+msgid "-- none --"
+msgstr "-- 无 --"
+
+msgid "0 turns automatic updates off."
+msgstr "0 表示关闭自动更新。"
+
+msgid "0 turns it off."
+msgstr "0 表示关闭。"
+
+msgid "A template is a Clash YAML with proxy-groups and rules. Groups marked include-all or include-all-proxies receive every node."
+msgstr "模版是含 proxy-groups 和 rules 的 Clash YAML。标了 include-all 或 include-all-proxies 的分组会放入全部节点。"
+
+msgid "Active profile"
+msgstr "当前订阅"
+
+msgid "Add a subscription"
+msgstr "添加订阅"
+
+msgid "Advanced"
+msgstr "高级"
+
+msgid "Auto update (hours)"
+msgstr "自动更新（小时）"
+
+msgid "Basic"
+msgstr "基本"
+
+msgid "Bootstrap nameservers"
+msgstr "引导 DNS"
+
+msgid "Built-in: China (cn)"
+msgstr "内置：中国 (cn)"
+
+msgid "Built-in: Iran (ir)"
+msgstr "内置：伊朗 (ir)"
+
+msgid "Built-in: Russia (ru)"
+msgstr "内置：俄罗斯 (ru)"
+
+msgid "Bypass MAC addresses"
+msgstr "不代理的 MAC 地址"
+
+msgid "Bypass source addresses"
+msgstr "不代理的来源地址"
+
+msgid "Cannot reach the core controller (%s). Is Clash Caesar running?"
+msgstr "连不上内核控制接口（%s）。Clash Caesar 在运行吗？"
+
+msgid "Check for updates"
+msgstr "检查更新"
+
+msgid "Check profile"
+msgstr "检查配置"
+
+msgid "Checking…"
+msgstr "正在检查…"
+
+msgid "Clash Caesar"
+msgstr "Clash Caesar"
+
+msgid "Clash REST API, also usable by dashboards such as zashboard or metacubexd."
+msgstr "Clash REST API，也可以给 zashboard、metacubexd 等面板使用。"
+
+msgid "Command failed (%d)"
+msgstr "命令执行失败（%d）"
+
+msgid "Concord core"
+msgstr "Concord 内核"
+
+msgid "Controller port"
+msgstr "控制接口端口"
+
+msgid "Controller secret"
+msgstr "控制接口密钥"
+
+msgid "Controller unreachable: %s"
+msgstr "控制接口不可达：%s"
+
+msgid "Core"
+msgstr "内核"
+
+msgid "Core outbound mark"
+msgstr "内核出站标记"
+
+msgid "Core path"
+msgstr "内核路径"
+
+msgid "Custom templates"
+msgstr "自定义模版"
+
+msgid "DNS"
+msgstr "DNS"
+
+msgid "DNS port"
+msgstr "DNS 端口"
+
+msgid "Data directory"
+msgstr "数据目录"
+
+msgid "Default"
+msgstr "默认"
+
+msgid "Default template"
+msgstr "默认模版"
+
+msgid "Devices or subnets that skip the proxy."
+msgstr "这些设备或网段不走代理。"
+
+msgid "Direct"
+msgstr "直连"
+
+msgid "Direct nameservers"
+msgstr "直连 DNS"
+
+msgid "Domain sniffing"
+msgstr "域名嗅探"
+
+msgid "Done"
+msgstr "完成"
+
+msgid "Download"
+msgstr "下载"
+
+msgid "Download proxy"
+msgstr "下载代理"
+
+msgid "Downloading…"
+msgstr "正在下载…"
+
+msgid "Enable"
+msgstr "启用"
+
+msgid "Error"
+msgstr "错误"
+
+msgid "Failed"
+msgstr "失败"
+
+msgid "Fake-IP filter"
+msgstr "Fake-IP 过滤"
+
+msgid "Fake-IP range"
+msgstr "Fake-IP 网段"
+
+msgid "Fallback nameservers"
+msgstr "后备 DNS"
+
+msgid "Firewall"
+msgstr "防火墙"
+
+msgid "GeoSite / GeoIP / ASN databases the profile uses, from MetaCubeX/meta-rules-dat: GitHub first, the jsDelivr mirror when GitHub fails."
+msgstr "配置用到的 GeoSite / GeoIP / ASN 数据库，来自 MetaCubeX/meta-rules-dat：优先从 GitHub 下载，GitHub 失败时改用 jsDelivr 镜像。"
+
+msgid "Geodata"
+msgstr "Geo 数据"
+
+msgid "Geodata update interval (days)"
+msgstr "Geo 数据更新间隔（天）"
+
+msgid "Geodata, provider caches and saved selections."
+msgstr "存放 Geo 数据、Provider 缓存和已选节点。"
+
+msgid "GitHub repository the core is downloaded from (owner/name)."
+msgstr "下载内核的 GitHub 仓库（owner/name）。"
+
+msgid "Global"
+msgstr "全局"
+
+msgid "HTTP and SOCKS5 for LAN devices."
+msgstr "供局域网设备使用的 HTTP 和 SOCKS5 端口。"
+
+msgid "HTTP proxy for downloads while the core is stopped, e.g. http://192.168.1.2:7890. Needs curl. Use it, or upload the core file, when GitHub is blocked."
+msgstr "内核未运行时下载用的 HTTP 代理，例如 http://192.168.1.2:7890，需要安装 curl。GitHub 连不上时用它，或者直接上传内核文件。"
+
+msgid "Hijack LAN DNS"
+msgstr "劫持局域网 DNS"
+
+msgid "IPv6"
+msgstr "IPv6"
+
+msgid "Install core"
+msgstr "安装内核"
+
+msgid "Install it on the Settings page"
+msgstr "去设置页安装"
+
+msgid "Installed. Reload the page to see the new version."
+msgstr "已安装，刷新页面查看新版本。"
+
+msgid "Installed: %s · Router: %s"
+msgstr "已安装：%s · 路由器：%s"
+
+msgid "Installing…"
+msgstr "正在安装…"
+
+msgid "LAN interfaces"
+msgstr "局域网接口"
+
+msgid "Latest release: %s (installed: %s)"
+msgstr "最新版本：%s（已安装：%s）"
+
+msgid "Log"
+msgstr "日志"
+
+msgid "Log level"
+msgstr "日志级别"
+
+msgid "LuCI is open over HTTPS but the core controller is plain HTTP, so the browser blocks it. Open LuCI over HTTP."
+msgstr "当前用 HTTPS 打开 LuCI，而内核控制接口是 HTTP，浏览器会拦截。请用 HTTP 打开 LuCI。"
+
+msgid "Memory"
+msgstr "内存"
+
+msgid "Memory limit (MiB)"
+msgstr "内存上限（MiB）"
+
+msgid "Mixed port"
+msgstr "混合端口"
+
+msgid "Mode"
+msgstr "模式"
+
+msgid "Must start with http:// or https://"
+msgstr "必须以 http:// 或 https:// 开头"
+
+msgid "Name"
+msgstr "名称"
+
+msgid "Nameservers"
+msgstr "DNS 服务器"
+
+msgid "No Concord build is published for %s. Build one yourself and set the core path."
+msgstr "Concord 没有发布 %s 的版本，请自行编译并填写内核路径。"
+
+msgid "No log entries yet."
+msgstr "暂无日志。"
+
+msgid "No template"
+msgstr "不使用模版"
+
+msgid "No warnings"
+msgstr "没有警告"
+
+msgid "Not downloaded"
+msgstr "未下载"
+
+msgid "Not downloaded yet: the profile's first start fetches what it needs."
+msgstr "还没有下载：首次启动时会按配置所需自动下载。"
+
+msgid "Not installed"
+msgstr "未安装"
+
+msgid "Not installed. "
+msgstr "未安装。"
+
+msgid "Not running, see the log"
+msgstr "未运行，请查看日志"
+
+msgid "Overview"
+msgstr "概览"
+
+msgid "Plain IP servers used to resolve the names of the servers below."
+msgstr "纯 IP 的 DNS，用来解析下面各服务器的域名。"
+
+msgid "Plugin"
+msgstr "插件"
+
+msgid "Ports"
+msgstr "端口"
+
+msgid "Profile"
+msgstr "订阅"
+
+msgid "Profile updated"
+msgstr "订阅已更新"
+
+msgid "Profiles"
+msgstr "订阅"
+
+msgid "Proxy IPv6 traffic and answer AAAA queries."
+msgstr "代理 IPv6 流量并返回 AAAA 记录。"
+
+msgid "Proxy UDP"
+msgstr "代理 UDP"
+
+msgid "Proxy groups"
+msgstr "代理组"
+
+msgid "Proxy server nameservers"
+msgstr "代理节点域名 DNS"
+
+msgid "Proxy the router itself"
+msgstr "代理路由器自身"
+
+msgid "Put it on USB storage if flash is small; the core is about 30 MB."
+msgstr "内核约 30 MB，闪存小的话放到 U 盘上。"
+
+msgid "Recover domains from HTTP, TLS and QUIC. Useful in redir-host mode."
+msgstr "从 HTTP、TLS、QUIC 中还原域名，redir-host 模式下有用。"
+
+msgid "Redirect DNS sent to other servers back to dnsmasq."
+msgstr "把发往其他 DNS 服务器的查询重定向回 dnsmasq。"
+
+msgid "Release repository"
+msgstr "发布仓库"
+
+msgid "Respect rules"
+msgstr "遵守规则"
+
+msgid "Restart"
+msgstr "重启"
+
+msgid "Route table"
+msgstr "路由表"
+
+msgid "Rule"
+msgstr "规则"
+
+msgid "Running (PID %d)"
+msgstr "运行中（PID %d）"
+
+msgid "Send queries through the rules. Turn on when the nameservers are outside your country."
+msgstr "DNS 查询按规则分流。使用境外 DNS 时请打开。"
+
+msgid "Settings"
+msgstr "设置"
+
+msgid "Start"
+msgstr "启动"
+
+msgid "Status"
+msgstr "状态"
+
+msgid "Stop"
+msgstr "停止"
+
+msgid "Stopped"
+msgstr "已停止"
+
+msgid "Subscription URL"
+msgstr "订阅链接"
+
+msgid "Subscriptions"
+msgstr "订阅列表"
+
+msgid "Subscriptions are downloaded as Clash YAML. A template replaces proxy-groups, rules, rule-providers and sub-rules, like the Clash Caesar desktop app. Save & Apply a new entry before updating it."
+msgstr "订阅按 Clash YAML 下载。模版会替换 proxy-groups、rules、rule-providers 和 sub-rules，与 Clash Caesar 桌面版一致。新加的订阅请先“保存并应用”再更新。"
+
+msgid "TPROXY mark"
+msgstr "TPROXY 标记"
+
+msgid "TPROXY port"
+msgstr "TPROXY 端口"
+
+msgid "Take every setting from the template, keeping only proxies and proxy-providers from the subscription. Ports, DNS and the controller are always set by this plugin."
+msgstr "除 proxies 和 proxy-providers 取自订阅外，其余设置都用模版的。端口、DNS 和控制接口始终由本插件设置。"
+
+msgid "Template"
+msgstr "模版"
+
+msgid "Template overrides other settings"
+msgstr "模版覆盖其它设置"
+
+msgid "Template updated"
+msgstr "模版已更新"
+
+msgid "Test latency"
+msgstr "测速"
+
+msgid "The controller is plain HTTP; open LuCI over HTTP to see live data."
+msgstr "控制接口是 HTTP，请用 HTTP 打开 LuCI 查看实时数据。"
+
+msgid "Traffic"
+msgstr "流量"
+
+msgid "Transparent proxy"
+msgstr "透明代理"
+
+msgid "Turns on the core's memory watchdog. Empty: off."
+msgstr "开启内核的内存看门狗，留空为关闭。"
+
+msgid "Type"
+msgstr "类型"
+
+msgid "URL"
+msgstr "链接"
+
+msgid "Update"
+msgstr "更新"
+
+msgid "Update core"
+msgstr "更新内核"
+
+msgid "Update geodata"
+msgstr "更新 Geo 数据"
+
+msgid "Update through the proxy"
+msgstr "通过代理更新"
+
+msgid "Upload"
+msgstr "上传"
+
+msgid "Upload core file"
+msgstr "上传内核文件"
+
+msgid "Uploaded file"
+msgstr "上传的文件"
+
+msgid "expires %s"
+msgstr "%s 到期"
+
+msgid "installed (unknown version)"
+msgstr "已安装（版本未知）"
+
+msgid "nftables TPROXY for LAN traffic, and dnsmasq forwards queries to the core."
+msgstr "用 nftables TPROXY 接管局域网流量，dnsmasq 把查询转发给内核。"
+
+msgid "no template"
+msgstr "不使用模版"
+
+msgid "off"
+msgstr "关"
+
+msgid "on"
+msgstr "开"
+
+msgid "template %s"
+msgstr "模版 %s"
+
+msgid "timeout"
+msgstr "超时"
+
+msgid "↑ %s/s · ↓ %s/s · total ↑ %s ↓ %s · %d connections"
+msgstr "↑ %s/s · ↓ %s/s · 累计 ↑ %s ↓ %s · %d 个连接"

@@ -1,0 +1,6 @@
+#!/bin/sh
+# First install: give the controller a random secret.
+[ -n "$(uci -q get clash-caesar.main.secret)" ] && exit 0
+uci -q set clash-caesar.main.secret="$(tr -d '-' < /proc/sys/kernel/random/uuid)"
+uci -q commit clash-caesar
+exit 0

@@ -1,0 +1,84 @@
+# Clash Caesar built-in template (cn), generated from the desktop app; keep in sync with m-ui.
+mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: info
+ipv6: true
+unified-delay: true
+tcp-concurrent: true
+external-controller: 127.0.0.1:9090
+geodata-mode: true
+geo-auto-update: true
+geo-update-interval: 24
+profile:
+  store-selected: true
+proxy-groups:
+  - name: 节点选择
+    type: select
+    proxies:
+      - 自动选择
+      - DIRECT
+    include-all-proxies: true
+  - name: 自动选择
+    type: url-test
+    include-all-proxies: true
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
+rules:
+  - AND,((NETWORK,UDP),(DST-PORT,443)),REJECT
+  - DOMAIN-SUFFIX,browserleaks.com,节点选择
+  - DOMAIN-SUFFIX,browserleaks.org,节点选择
+  - DOMAIN-SUFFIX,ipleak.net,节点选择
+  - DOMAIN-SUFFIX,googleapis.cn,节点选择
+  - DOMAIN-SUFFIX,gstatic.com,节点选择
+  - GEOSITE,google,节点选择
+  - GEOSITE,category-ai-!cn,节点选择
+  - GEOSITE,apple,节点选择
+  - GEOSITE,tiktok,节点选择
+  - GEOSITE,microsoft,节点选择
+  - GEOIP,private,DIRECT,no-resolve
+  - GEOSITE,private,DIRECT
+  - IP-CIDR,223.5.5.5/32,DIRECT,no-resolve
+  - IP-CIDR,223.6.6.6/32,DIRECT,no-resolve
+  - IP-CIDR,2400:3200::1/128,DIRECT,no-resolve
+  - IP-CIDR,2400:3200:baba::1/128,DIRECT,no-resolve
+  - IP-CIDR,119.29.29.29/32,DIRECT,no-resolve
+  - IP-CIDR,1.12.12.12/32,DIRECT,no-resolve
+  - IP-CIDR,120.53.53.53/32,DIRECT,no-resolve
+  - IP-CIDR,2402:4e00::/128,DIRECT,no-resolve
+  - IP-CIDR,2402:4e00:1::/128,DIRECT,no-resolve
+  - IP-CIDR,180.76.76.76/32,DIRECT,no-resolve
+  - IP-CIDR,2400:da00::6666/128,DIRECT,no-resolve
+  - IP-CIDR,114.114.114.114/32,DIRECT,no-resolve
+  - IP-CIDR,114.114.115.115/32,DIRECT,no-resolve
+  - IP-CIDR,114.114.114.119/32,DIRECT,no-resolve
+  - IP-CIDR,114.114.115.119/32,DIRECT,no-resolve
+  - IP-CIDR,114.114.114.110/32,DIRECT,no-resolve
+  - IP-CIDR,114.114.115.110/32,DIRECT,no-resolve
+  - IP-CIDR,180.184.1.1/32,DIRECT,no-resolve
+  - IP-CIDR,180.184.2.2/32,DIRECT,no-resolve
+  - IP-CIDR,101.226.4.6/32,DIRECT,no-resolve
+  - IP-CIDR,218.30.118.6/32,DIRECT,no-resolve
+  - IP-CIDR,123.125.81.6/32,DIRECT,no-resolve
+  - IP-CIDR,140.207.198.6/32,DIRECT,no-resolve
+  - IP-CIDR,1.2.4.8/32,DIRECT,no-resolve
+  - IP-CIDR,210.2.4.8/32,DIRECT,no-resolve
+  - IP-CIDR,52.80.66.66/32,DIRECT,no-resolve
+  - IP-CIDR,117.50.22.22/32,DIRECT,no-resolve
+  - IP-CIDR,2400:7fc0:849e:200::4/128,DIRECT,no-resolve
+  - IP-CIDR,2404:c2c0:85d8:901::4/128,DIRECT,no-resolve
+  - IP-CIDR,117.50.10.10/32,DIRECT,no-resolve
+  - IP-CIDR,52.80.52.52/32,DIRECT,no-resolve
+  - IP-CIDR,2400:7fc0:849e:200::8/128,DIRECT,no-resolve
+  - IP-CIDR,2404:c2c0:85d8:901::8/128,DIRECT,no-resolve
+  - IP-CIDR,117.50.60.30/32,DIRECT,no-resolve
+  - IP-CIDR,52.80.60.30/32,DIRECT,no-resolve
+  - DOMAIN-SUFFIX,alidns.com,DIRECT
+  - DOMAIN-SUFFIX,doh.pub,DIRECT
+  - DOMAIN-SUFFIX,dot.pub,DIRECT
+  - DOMAIN-SUFFIX,360.cn,DIRECT
+  - DOMAIN-SUFFIX,onedns.net,DIRECT
+  - GEOIP,cn,DIRECT,no-resolve
+  - GEOSITE,cn,DIRECT
+  - MATCH,节点选择

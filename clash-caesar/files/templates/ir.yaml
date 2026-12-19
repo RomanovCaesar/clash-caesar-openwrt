@@ -1,0 +1,47 @@
+# Clash Caesar built-in template (ir), generated from the desktop app; keep in sync with m-ui.
+mixed-port: 7890
+allow-lan: false
+mode: rule
+log-level: info
+ipv6: true
+unified-delay: true
+tcp-concurrent: true
+external-controller: 127.0.0.1:9090
+geodata-mode: true
+geo-auto-update: true
+geo-update-interval: 24
+profile:
+  store-selected: true
+proxy-groups:
+  - name: Proxy
+    type: select
+    proxies:
+      - Auto
+      - DIRECT
+    include-all-proxies: true
+  - name: Auto
+    type: url-test
+    include-all-proxies: true
+    url: https://www.gstatic.com/generate_204
+    interval: 300
+    tolerance: 50
+rules:
+  - AND,((NETWORK,UDP),(DST-PORT,443)),REJECT
+  - DOMAIN-SUFFIX,browserleaks.com,Proxy
+  - DOMAIN-SUFFIX,browserleaks.org,Proxy
+  - DOMAIN-SUFFIX,ipleak.net,Proxy
+  - DOMAIN-SUFFIX,googleapis.cn,Proxy
+  - DOMAIN-SUFFIX,gstatic.com,Proxy
+  - GEOSITE,google,Proxy
+  - GEOSITE,category-ai-!cn,Proxy
+  - GEOSITE,apple,Proxy
+  - GEOSITE,tiktok,Proxy
+  - GEOSITE,microsoft,Proxy
+  - GEOIP,private,DIRECT,no-resolve
+  - GEOSITE,private,DIRECT
+  - IP-CIDR,178.22.122.100/32,DIRECT,no-resolve
+  - IP-CIDR,185.51.200.2/32,DIRECT,no-resolve
+  - DOMAIN-SUFFIX,shecan.ir,DIRECT
+  - GEOIP,ir,DIRECT,no-resolve
+  - GEOSITE,category-ir,DIRECT
+  - MATCH,Proxy

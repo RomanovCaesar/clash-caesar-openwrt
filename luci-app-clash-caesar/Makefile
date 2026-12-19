@@ -6,6 +6,8 @@ LUCI_PKGARCH:=all
 
 PKG_VERSION:=0.1.0
 PKG_RELEASE:=1
+# Translation package follows the app version instead of the git date.
+PKG_PO_VERSION:=$(PKG_VERSION)-r$(PKG_RELEASE)
 PKG_MAINTAINER:=RomanovCaesar
 PKG_LICENSE:=GPL-3.0-or-later
 

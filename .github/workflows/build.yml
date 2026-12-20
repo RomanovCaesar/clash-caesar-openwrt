@@ -16,8 +16,10 @@ jobs:
           # Both packages are architecture independent (PKGARCH all): one build per package format.
           - name: ipk (OpenWrt 24.10 / 23.05)
             arch: x86_64-openwrt-24.10
+          # A release SDK, not the 25.12 snapshot: snapshot files are replaced in place, and a
+          # half-published update (signature newer than sha256sums) fails the SDK download.
           - name: apk (OpenWrt 25.12+)
-            arch: x86_64-openwrt-25.12
+            arch: x86_64-v25.12.6
     steps:
       - uses: actions/checkout@v7
 

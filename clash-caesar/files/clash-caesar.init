@@ -26,7 +26,8 @@ start_service() {
 	procd_close_instance
 
 	# Firewall and dnsmasq follow once the core listens, so LAN traffic never points at a closed port.
-	"$SELF" post_start > /dev/null 2>&1 &
+	# Close procd's lock fd (1000) so background workers never block later init.d calls.
+	"$SELF" post_start < /dev/null > /dev/null 2>&1 1000>&- &
 }
 
 stop_service() {

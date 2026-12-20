@@ -8,6 +8,66 @@
 const HELPER = '/usr/share/clash-caesar/caesar.sh';
 const THEME_KEY = 'cc_theme';
 const SVG_NS = 'http://www.w3.org/2000/svg';
+const RIPPLE_SEL = 'button, .cbi-button, .btn, .cc-btn, .cc-theme-btn, .cc-icon-btn, .cc-segmented-btn, .cc-delay-btn, .cc-region-btn, .cc-pin-btn, .cc-eye-btn, .cc-dropdown-item, .cc-node-card, .cc-group-card, ul.cbi-tabmenu > li > a, .tabs > li > a';
+
+function installRipple() {
+	if (window.__ccRippleBound)
+		return;
+	window.__ccRippleBound = true;
+	document.addEventListener('pointerdown', (e) => {
+		if (!document.body || !document.body.classList.contains('cc-md3-page'))
+			return;
+		if (e.pointerType === 'mouse' && e.button !== 0)
+			return;
+		const t = e.target;
+		const el = (t && t.closest) ? t.closest(RIPPLE_SEL) : null;
+		if (!el || el.tagName === 'INPUT' || el.disabled || el.getAttribute('disabled') != null || el.classList.contains('is-readonly'))
+			return;
+		const rect = el.getBoundingClientRect();
+		if (!rect.width || !rect.height)
+			return;
+		const x = e.clientX - rect.left;
+		const y = e.clientY - rect.top;
+		const rx = Math.max(x, rect.width - x);
+		const ry = Math.max(y, rect.height - y);
+		const radius = Math.sqrt(rx * rx + ry * ry) + 2;
+		const size = radius * 2;
+
+		const wave = document.createElement('span');
+		wave.className = 'cc-ripple';
+		wave.style.width = size + 'px';
+		wave.style.height = size + 'px';
+		wave.style.left = (x - radius) + 'px';
+		wave.style.top = (y - radius) + 'px';
+		el.appendChild(wave);
+
+		void wave.offsetWidth;
+		wave.classList.add('is-expanding');
+
+		const downAt = Date.now();
+		let ended = false;
+		const fadeOut = () => {
+			if (ended)
+				return;
+			ended = true;
+			window.removeEventListener('pointerup', fadeOut, true);
+			window.removeEventListener('pointercancel', fadeOut, true);
+			el.removeEventListener('pointerleave', fadeOut);
+			const wait = Math.max(0, 160 - (Date.now() - downAt));
+			window.setTimeout(() => {
+				wave.classList.add('is-fading');
+				window.setTimeout(() => {
+					if (wave.parentNode)
+						wave.parentNode.removeChild(wave);
+				}, 280);
+			}, wait);
+		};
+		window.addEventListener('pointerup', fadeOut, true);
+		window.addEventListener('pointercancel', fadeOut, true);
+		el.addEventListener('pointerleave', fadeOut, { once: true });
+		window.setTimeout(fadeOut, 900);
+	}, true);
+}
 
 function svgIcon(paths) {
 	const el = document.createElementNS(SVG_NS, 'svg');
@@ -122,9 +182,10 @@ return baseclass.extend({
 			document.head.appendChild(E('link', {
 				'id': 'cc-md3-css',
 				'rel': 'stylesheet',
-				'href': href + (href.indexOf('?') > -1 ? '&' : '?') + 'cc=021'
+				'href': href + (href.indexOf('?') > -1 ? '&' : '?') + 'cc=031'
 			}));
 		}
+		installRipple();
 		if (!document.documentElement.getAttribute('data-cc-theme'))
 			document.documentElement.setAttribute('data-cc-theme', savedTheme());
 		document.body.classList.add('cc-md3-page');

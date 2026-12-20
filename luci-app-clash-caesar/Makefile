@@ -4,7 +4,7 @@ LUCI_TITLE:=LuCI support for Clash Caesar
 LUCI_DEPENDS:=+clash-caesar
 LUCI_PKGARCH:=all
 
-PKG_VERSION:=0.2.0
+PKG_VERSION:=0.2.1
 PKG_RELEASE:=1
 # Translation package follows the app version instead of the git date.
 PKG_PO_VERSION:=$(PKG_VERSION)-r$(PKG_RELEASE)

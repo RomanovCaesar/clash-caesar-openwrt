@@ -1,7 +1,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=clash-caesar
-PKG_VERSION:=0.2.0
+PKG_VERSION:=0.2.1
 PKG_RELEASE:=1
 
 PKG_MAINTAINER:=RomanovCaesar
@@ -41,6 +41,7 @@ define Package/clash-caesar/install
 	$(INSTALL_BIN) ./files/caesar.sh $(1)/usr/share/clash-caesar/caesar.sh
 	$(INSTALL_DATA) ./files/yaml.awk $(1)/usr/share/clash-caesar/yaml.awk
 	$(INSTALL_DATA) ./files/probe.uc $(1)/usr/share/clash-caesar/probe.uc
+	$(INSTALL_DATA) ./files/traffic.uc $(1)/usr/share/clash-caesar/traffic.uc
 	$(INSTALL_DATA) ./files/templates/*.yaml $(1)/usr/share/clash-caesar/templates/
 	echo "$(PKG_VERSION)" > $(1)/usr/share/clash-caesar/version
 endef

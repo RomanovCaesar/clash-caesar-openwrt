@@ -1,7 +1,31 @@
 msgid ""
 msgstr "Content-Type: text/plain; charset=UTF-8\n"
 
+msgid "%d conn"
+msgstr ""
+
+msgid "%d connections"
+msgstr ""
+
+msgid "%d d ago"
+msgstr ""
+
+msgid "%d entries"
+msgstr ""
+
+msgid "%d hr ago"
+msgstr ""
+
+msgid "%d min ago"
+msgstr ""
+
+msgid "%d nodes"
+msgstr ""
+
 msgid "%d nodes with unknown location"
+msgstr ""
+
+msgid "%d rules"
 msgstr ""
 
 msgid "%s is the latest release."
@@ -19,6 +43,15 @@ msgstr ""
 msgid "0 turns it off."
 msgstr ""
 
+msgid "24 hours"
+msgstr ""
+
+msgid "30 days"
+msgstr ""
+
+msgid "7 days"
+msgstr ""
+
 msgid "A group in proxy-groups has no name"
 msgstr ""
 
@@ -34,6 +67,12 @@ msgstr ""
 msgid "A template is a Clash YAML with proxy-groups and rules. Importing removes the nodes and comments, and marks the groups that receive nodes with include-all-proxies."
 msgstr ""
 
+msgid "Active"
+msgstr ""
+
+msgid "Active connections"
+msgstr ""
+
 msgid "Active profile"
 msgstr ""
 
@@ -43,10 +82,28 @@ msgstr ""
 msgid "Advanced"
 msgstr ""
 
+msgid "All connections closed"
+msgstr ""
+
+msgid "All levels"
+msgstr ""
+
+msgid "All time"
+msgstr ""
+
 msgid "Auto update (hours)"
 msgstr ""
 
+msgid "Auto-close connections on switch"
+msgstr ""
+
+msgid "Automatically close active connections when switching proxy nodes so new traffic uses the selected node immediately."
+msgstr ""
+
 msgid "Basic"
+msgstr ""
+
+msgid "Blocked by HTTPS"
 msgstr ""
 
 msgid "Bootstrap nameservers"
@@ -91,13 +148,43 @@ msgstr ""
 msgid "Clash REST API, also usable by dashboards such as zashboard or metacubexd."
 msgstr ""
 
+msgid "Clear"
+msgstr ""
+
+msgid "Clear traffic statistics"
+msgstr ""
+
 msgid "Close"
+msgstr ""
+
+msgid "Close all"
+msgstr ""
+
+msgid "Closed"
+msgstr ""
+
+msgid "Collect traffic statistics"
+msgstr ""
+
+msgid "Comma-separated ports or ranges, e.g. 443, 8443."
+msgstr ""
+
+msgid "Comma-separated ports or ranges, e.g. 80, 8080-8880. Leave empty to disable HTTP sniffing."
 msgstr ""
 
 msgid "Command failed (%d)"
 msgstr ""
 
 msgid "Concord core"
+msgstr ""
+
+msgid "Connected"
+msgstr ""
+
+msgid "Connecting…"
+msgstr ""
+
+msgid "Connection details"
 msgstr ""
 
 msgid "Connections"
@@ -112,7 +199,19 @@ msgstr ""
 msgid "Controller unreachable: %s"
 msgstr ""
 
+msgid "Copied to clipboard"
+msgstr ""
+
+msgid "Copy"
+msgstr ""
+
+msgid "Copy failed"
+msgstr ""
+
 msgid "Core"
+msgstr ""
+
+msgid "Core live"
 msgstr ""
 
 msgid "Core outbound mark"
@@ -121,10 +220,16 @@ msgstr ""
 msgid "Core path"
 msgstr ""
 
+msgid "Current speed"
+msgstr ""
+
 msgid "Custom templates"
 msgstr ""
 
 msgid "DNS"
+msgstr ""
+
+msgid "DNS mode"
 msgstr ""
 
 msgid "DNS port"
@@ -145,7 +250,16 @@ msgstr ""
 msgid "Delay"
 msgstr ""
 
+msgid "Destination"
+msgstr ""
+
+msgid "Destination IPs or subnets excluded from sniffing."
+msgstr ""
+
 msgid "Detailed info"
+msgstr ""
+
+msgid "Device"
 msgstr ""
 
 msgid "Devices or subnets that skip the proxy."
@@ -160,10 +274,22 @@ msgstr ""
 msgid "Direct nameservers"
 msgstr ""
 
+msgid "Disconnect"
+msgstr ""
+
+msgid "Disconnected"
+msgstr ""
+
 msgid "Display settings"
 msgstr ""
 
 msgid "Domain sniffing"
+msgstr ""
+
+msgid "Domains always subject to sniffing."
+msgstr ""
+
+msgid "Domains excluded from sniffing."
 msgstr ""
 
 msgid "Done"
@@ -187,6 +313,9 @@ msgstr ""
 msgid "Edit content"
 msgstr ""
 
+msgid "Edit subscription: %s"
+msgstr ""
+
 msgid "Edit template: %s"
 msgstr ""
 
@@ -194,6 +323,18 @@ msgid "Empty group: %s"
 msgstr ""
 
 msgid "Enable"
+msgstr ""
+
+msgid "Enable / disable rule"
+msgstr ""
+
+msgid "Enable domain sniffing"
+msgstr ""
+
+msgid "Enable sniffing for connections initiated directly by IP address."
+msgstr ""
+
+msgid "Enable sniffing for traffic matched by DNS mapping."
 msgstr ""
 
 msgid "Enable subscription templates"
@@ -220,7 +361,28 @@ msgstr ""
 msgid "Fallback nameservers"
 msgstr ""
 
+msgid "Filter by domain, type or target group…"
+msgstr ""
+
+msgid "Filter by host, IP, rule or proxy…"
+msgstr ""
+
+msgid "Filter log entries…"
+msgstr ""
+
+msgid "Filter rankings…"
+msgstr ""
+
+msgid "Filter rule providers…"
+msgstr ""
+
 msgid "Firewall"
+msgstr ""
+
+msgid "Force DNS mapping"
+msgstr ""
+
+msgid "Force sniff domains"
 msgstr ""
 
 msgid "Generate a template from a subscription"
@@ -265,6 +427,9 @@ msgstr ""
 msgid "HTTP and SOCKS5 for LAN devices."
 msgstr ""
 
+msgid "HTTP ports"
+msgstr ""
+
 msgid "HTTP proxy for downloads while the core is stopped, e.g. http://192.168.1.2:7890. Needs curl. Use it, or upload the core file, when GitHub is blocked."
 msgstr ""
 
@@ -275,6 +440,9 @@ msgid "Hide unavailable proxies"
 msgstr ""
 
 msgid "Hijack LAN DNS"
+msgstr ""
+
+msgid "Host"
 msgstr ""
 
 msgid "IPv6"
@@ -290,6 +458,9 @@ msgid "Import from file"
 msgstr ""
 
 msgid "Import subscription template"
+msgstr ""
+
+msgid "Inbound"
 msgstr ""
 
 msgid "Information mode"
@@ -317,6 +488,12 @@ msgid "Iran"
 msgstr ""
 
 msgid "LAN interfaces"
+msgstr ""
+
+msgid "Latency test URL"
+msgstr ""
+
+msgid "Latency test timeout (ms)"
 msgstr ""
 
 msgid "Latest release: %s (installed: %s)"
@@ -352,6 +529,9 @@ msgstr ""
 msgid "LuCI is open over HTTPS but the core controller is plain HTTP, so the browser blocks it. Open LuCI over HTTP."
 msgstr ""
 
+msgid "LuCI is open over HTTPS so browser WebSocket to the plain HTTP core controller is blocked. Use System log or open LuCI over HTTP."
+msgstr ""
+
 msgid "Memory"
 msgstr ""
 
@@ -373,25 +553,55 @@ msgstr ""
 msgid "Nameservers"
 msgstr ""
 
+msgid "Network"
+msgstr ""
+
+msgid "Never"
+msgstr ""
+
+msgid "Newest"
+msgstr ""
+
 msgid "Next"
 msgstr ""
 
 msgid "No Concord build is published for %s. Build one yourself and set the core path."
 msgstr ""
 
+msgid "No connections"
+msgstr ""
+
 msgid "No log entries yet."
+msgstr ""
+
+msgid "No matching rule providers"
+msgstr ""
+
+msgid "No matching rules"
+msgstr ""
+
+msgid "No proxy providers configured in the active profile."
 msgstr ""
 
 msgid "No proxy-groups"
 msgstr ""
 
+msgid "No rule providers configured in the active profile."
+msgstr ""
+
 msgid "No rules"
+msgstr ""
+
+msgid "No statistics yet"
 msgstr ""
 
 msgid "No subscription has been downloaded yet"
 msgstr ""
 
 msgid "No template"
+msgstr ""
+
+msgid "No traffic recorded yet."
 msgstr ""
 
 msgid "No warnings"
@@ -439,7 +649,16 @@ msgstr ""
 msgid "Other"
 msgstr ""
 
+msgid "Override destination"
+msgstr ""
+
 msgid "Overview"
+msgstr ""
+
+msgid "Parse pure IP"
+msgstr ""
+
+msgid "Pause"
 msgstr ""
 
 msgid "Plain IP servers used to resolve the names of the servers below."
@@ -454,10 +673,16 @@ msgstr ""
 msgid "Profile"
 msgstr ""
 
+msgid "Profile saved"
+msgstr ""
+
 msgid "Profile updated"
 msgstr ""
 
 msgid "Profiles"
+msgstr ""
+
+msgid "Proxy"
 msgstr ""
 
 msgid "Proxy IPv6 traffic and answer AAAA queries."
@@ -466,7 +691,13 @@ msgstr ""
 msgid "Proxy UDP"
 msgstr ""
 
+msgid "Proxy chain"
+msgstr ""
+
 msgid "Proxy groups"
+msgstr ""
+
+msgid "Proxy providers"
 msgstr ""
 
 msgid "Proxy server nameservers"
@@ -478,19 +709,31 @@ msgstr ""
 msgid "Put it on USB storage if flash is small; the core is about 30 MB."
 msgstr ""
 
+msgid "QUIC ports"
+msgstr ""
+
 msgid "Query ipinfo.io over HTTP through each node (and myip.ipip.net for mainland China provinces) to group nodes by country and mark them on the map. Selected nodes are never changed; results are cached for 24 hours."
 msgstr ""
 
 msgid "Reading the template…"
 msgstr ""
 
-msgid "Recover domains from HTTP, TLS and QUIC. Useful in redir-host mode."
+msgid "Record hourly/daily traffic trends and host, proxy, rule and device rankings in the background."
+msgstr ""
+
+msgid "Recover real domains from HTTP, TLS and QUIC traffic. Useful in redir-host mode or for direct IP connections."
 msgstr ""
 
 msgid "Redirect DNS sent to other servers back to dnsmasq."
 msgstr ""
 
+msgid "Refresh"
+msgstr ""
+
 msgid "Release repository"
+msgstr ""
+
+msgid "Remote destination"
 msgstr ""
 
 msgid "Removed %d nodes, %d node providers and all comments. %d groups (%d hold nodes), %d rules; %d rules that pointed at a node now point at a group that holds nodes."
@@ -505,10 +748,19 @@ msgstr ""
 msgid "Replace the proxy groups and rules of a subscription with those of a template, keeping its nodes. The subscription file is never changed: turn this off to run it as written."
 msgstr ""
 
+msgid "Replace the target IP with the sniffed domain for routing and outbound connections."
+msgstr ""
+
+msgid "Resources"
+msgstr ""
+
 msgid "Respect rules"
 msgstr ""
 
 msgid "Restart"
+msgstr ""
+
+msgid "Resume"
 msgstr ""
 
 msgid "Route table"
@@ -518,6 +770,12 @@ msgid "Rule"
 msgstr ""
 
 msgid "Rule points to a group that does not exist: %s → %s"
+msgstr ""
+
+msgid "Rule providers"
+msgstr ""
+
+msgid "Rules"
 msgstr ""
 
 msgid "Running (PID %d)"
@@ -550,16 +808,43 @@ msgstr ""
 msgid "Show hidden proxy groups"
 msgstr ""
 
+msgid "Show more"
+msgstr ""
+
+msgid "Show more (%d remaining)"
+msgstr ""
+
 msgid "Show node map"
 msgstr ""
 
 msgid "Simple info"
 msgstr ""
 
+msgid "Skip destination addresses"
+msgstr ""
+
+msgid "Skip sniff domains"
+msgstr ""
+
+msgid "Skip source addresses"
+msgstr ""
+
+msgid "Sniff host"
+msgstr ""
+
 msgid "Source"
 msgstr ""
 
+msgid "Source IPs or subnets excluded from sniffing."
+msgstr ""
+
+msgid "Speed"
+msgstr ""
+
 msgid "Start"
+msgstr ""
+
+msgid "Started"
 msgstr ""
 
 msgid "Status"
@@ -587,6 +872,12 @@ msgid "Switch to dark mode"
 msgstr ""
 
 msgid "Switch to light mode"
+msgstr ""
+
+msgid "System log"
+msgstr ""
+
+msgid "TLS ports"
 msgstr ""
 
 msgid "TPROXY mark"
@@ -640,13 +931,37 @@ msgstr ""
 msgid "The template needs a name"
 msgstr ""
 
+msgid "This will erase all saved hourly, daily and ranking traffic data."
+msgstr ""
+
 msgid "Timeout"
+msgstr ""
+
+msgid "Timeout in milliseconds for latency tests (500–60000)."
+msgstr ""
+
+msgid "Today"
 msgstr ""
 
 msgid "Total traffic"
 msgstr ""
 
 msgid "Traffic"
+msgstr ""
+
+msgid "Traffic rankings"
+msgstr ""
+
+msgid "Traffic statistics"
+msgstr ""
+
+msgid "Traffic statistics cleared"
+msgstr ""
+
+msgid "Traffic statistics collection is disabled in Settings. Enable it to record historical traffic."
+msgstr ""
+
+msgid "Traffic trend"
 msgstr ""
 
 msgid "Transparent proxy"
@@ -661,10 +976,16 @@ msgstr ""
 msgid "URL"
 msgstr ""
 
+msgid "URL requested when testing proxy node latency."
+msgstr ""
+
 msgid "Unpin"
 msgstr ""
 
 msgid "Update"
+msgstr ""
+
+msgid "Update all"
 msgstr ""
 
 msgid "Update core"
@@ -674,6 +995,12 @@ msgid "Update geodata"
 msgstr ""
 
 msgid "Update through the proxy"
+msgstr ""
+
+msgid "Updated %s"
+msgstr ""
+
+msgid "Updated: %s"
 msgstr ""
 
 msgid "Upload"
@@ -706,6 +1033,9 @@ msgstr ""
 msgid "Visibility"
 msgstr ""
 
+msgid "Waiting for core log entries…"
+msgstr ""
+
 msgid "YAML parse error: %s"
 msgstr ""
 
@@ -716,6 +1046,9 @@ msgid "installed (unknown version)"
 msgstr ""
 
 msgid "ipinfo token"
+msgstr ""
+
+msgid "just now"
 msgstr ""
 
 msgid "nftables TPROXY for LAN traffic, and dnsmasq forwards queries to the core."

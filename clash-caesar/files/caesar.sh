@@ -47,10 +47,20 @@ load() {
 	config_get SECRET main secret ''
 	config_get MEMORY_LIMIT main memory_limit ''
 	config_get_bool SNIFFER main sniffer 0
+	if [ -n "$(uci -q get clash-caesar.sniffer)" ]; then
+		config_get_bool SNIFFER sniffer enable 0
+	fi
+	config_get_bool SNIFFER_OVERRIDE sniffer override_destination 1
+	config_get_bool SNIFFER_FORCE_DNS sniffer force_dns_mapping 1
+	config_get_bool SNIFFER_PURE_IP sniffer parse_pure_ip 1
+	config_get SNIFFER_HTTP_PORTS sniffer http_ports '80, 8080-8880'
+	config_get SNIFFER_TLS_PORTS sniffer tls_ports '443, 8443'
+	config_get SNIFFER_QUIC_PORTS sniffer quic_ports '443, 8443'
 	config_get DL_PROXY main download_proxy ''
 	config_get GEO_DAYS main geo_update 7
 	config_get_bool NODE_GEO main node_geo 1
 	config_get IPINFO_TOKEN main ipinfo_token ''
+	config_get_bool TRAFFIC_STATS main traffic_stats 1
 	config_get_bool TRANSPARENT proxy transparent 1
 	config_get_bool UDP proxy udp 1
 	config_get_bool ROUTER_PROXY proxy router_proxy 0
@@ -175,13 +185,28 @@ overrides() {
 	emit_list dns proxy_server_nameserver proxy-server-nameserver '  '
 	emit_list dns direct_nameserver direct-nameserver '  '
 	if [ "$SNIFFER" = 1 ]; then
+		local b_ov=false b_fd=false b_pi=false hp tp qp
+		[ "$SNIFFER_OVERRIDE" = 1 ] && b_ov=true
+		[ "$SNIFFER_FORCE_DNS" = 1 ] && b_fd=true
+		[ "$SNIFFER_PURE_IP" = 1 ] && b_pi=true
+		hp=$(printf '%s' "$SNIFFER_HTTP_PORTS" | tr ',' '\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^$/d' | awk '{ printf "%s%s", (NR > 1 ? ", " : ""), $0 }')
+		tp=$(printf '%s' "$SNIFFER_TLS_PORTS" | tr ',' '\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^$/d' | awk '{ printf "%s%s", (NR > 1 ? ", " : ""), $0 }')
+		qp=$(printf '%s' "$SNIFFER_QUIC_PORTS" | tr ',' '\n' | sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' -e '/^$/d' | awk '{ printf "%s%s", (NR > 1 ? ", " : ""), $0 }')
 		echo "sniffer:"
 		echo "  enable: true"
-		echo "  parse-pure-ip: true"
-		echo "  sniff:"
-		echo "    HTTP: { ports: [80, 8080-8880], override-destination: true }"
-		echo "    TLS: { ports: [443, 8443] }"
-		echo "    QUIC: { ports: [443, 8443] }"
+		echo "  force-dns-mapping: $b_fd"
+		echo "  parse-pure-ip: $b_pi"
+		echo "  override-destination: $b_ov"
+		if [ -n "$hp" ] || [ -n "$tp" ] || [ -n "$qp" ]; then
+			echo "  sniff:"
+			[ -n "$hp" ] && echo "    HTTP: { ports: [$hp], override-destination: $b_ov }"
+			[ -n "$tp" ] && echo "    TLS: { ports: [$tp] }"
+			[ -n "$qp" ] && echo "    QUIC: { ports: [$qp] }"
+		fi
+		emit_list sniffer force_domain force-domain '  '
+		emit_list sniffer skip_domain skip-domain '  '
+		emit_list sniffer skip_src_address skip-src-address '  '
+		emit_list sniffer skip_dst_address skip-dst-address '  '
 	fi
 }
 
@@ -431,6 +456,7 @@ post_start() {
 			cron_set 1
 			log "Core is up (pid $pid)"
 			probe_bg 3 0
+			traffic_start
 			rm -f "$RUN/post_start.pid"
 			return 0
 		fi
@@ -445,6 +471,7 @@ post_start() {
 pre_stop() {
 	[ -f "$RUN/post_start.pid" ] && kill "$(cat "$RUN/post_start.pid")" 2>/dev/null
 	[ -f "$RUN/probe.pid" ] && kill "$(cat "$RUN/probe.pid")" 2>/dev/null
+	traffic_stop
 	rm -f "$RUN/post_start.pid" "$RUN/launch.at" "$RUN/probe.pid" "$RUN/probe.ports" "$RUN/probe.again" "$RUN/probe.force" "$RUN/node-geo.json"
 	fw_stop
 	dns_stop
@@ -483,12 +510,53 @@ hup() {
 	ubus call service signal '{"name":"clash-caesar","instance":"core","signal":1}' >/dev/null 2>&1
 	log "Profile reloaded"
 	probe_bg 3 0
+	if [ "$TRAFFIC_STATS" = 1 ]; then traffic_start; else traffic_stop; fi
+}
+
+traffic_start() {
+	[ "$TRAFFIC_STATS" = 1 ] || return 0
+	command -v ucode >/dev/null 2>&1 || return 0
+	if [ -f "$RUN/traffic.pid" ] && kill -0 "$(cat "$RUN/traffic.pid")" 2>/dev/null; then
+		return 0
+	fi
+	"$SELF" _traffic_worker < /dev/null > /dev/null 2>&1 1000>&- &
+}
+
+traffic_stop() {
+	local pid i=0
+	if [ -f "$RUN/traffic.pid" ]; then
+		pid=$(cat "$RUN/traffic.pid")
+		if [ -n "$pid" ] && kill -0 "$pid" 2>/dev/null; then
+			kill "$pid" 2>/dev/null
+			while [ $i -lt 10 ] && kill -0 "$pid" 2>/dev/null; do
+				sleep 1
+				i=$((i + 1))
+			done
+		fi
+		rm -f "$RUN/traffic.pid"
+	fi
+}
+
+_traffic_worker() {
+	[ "$TRAFFIC_STATS" = 1 ] && [ -n "$(core_pid)" ] || return 0
+	mkdir -p "$RUN" "$ETC"
+	if [ -f "$RUN/traffic.pid" ] && kill -0 "$(cat "$RUN/traffic.pid")" 2>/dev/null; then
+		return 0
+	fi
+	echo $$ > "$RUN/traffic.pid"
+	exec ucode "$SHARE/traffic.uc" "$CTL_PORT" "$SECRET"
+}
+
+traffic_clear() {
+	traffic_stop
+	rm -f "$RUN/traffic.json" "$ETC/traffic.json"
+	[ -n "$(core_pid)" ] && [ "$TRAFFIC_STATS" = 1 ] && traffic_start
 }
 
 probe_bg() {
 	[ "$NODE_GEO" = 1 ] || return 0
 	command -v ucode >/dev/null 2>&1 || return 0
-	"$SELF" _probe_worker "${1:-0}" "${2:-0}" < /dev/null > /dev/null 2>&1 &
+	"$SELF" _probe_worker "${1:-0}" "${2:-0}" < /dev/null > /dev/null 2>&1 1000>&- &
 }
 
 _probe_worker() {
@@ -720,6 +788,18 @@ import_profile() {
 	mv "$file" "$ETC/profiles/$sid.yaml" && chmod 600 "$ETC/profiles/$sid.yaml"
 	rm -f "$ETC/profiles/$sid.info"
 	log "Profile $sid imported"
+	[ "$sid" = "$PROFILE" ] && hup
+	return 0
+}
+
+save_profile() {
+	local sid=$1 file=$2 msg
+	[ -s "$file" ] || die "Nothing was uploaded"
+	[ "$(uci -q get "clash-caesar.$sid")" = profile ] || { rm -f "$file"; die "No such profile"; }
+	msg=$(check_profile "$file") || { rm -f "$file"; die "Rejected: $msg"; }
+	mkdir -p "$ETC/profiles"
+	mv "$file" "$ETC/profiles/$sid.yaml" && chmod 600 "$ETC/profiles/$sid.yaml"
+	log "Profile $sid saved"
 	[ "$sid" = "$PROFILE" ] && hup
 	return 0
 }
@@ -987,6 +1067,7 @@ main() {
 		status) status ;;
 		update_profile) valid_sid "$1"; update_profile "$1" ;;
 		import_profile) valid_sid "$1"; import_profile "$1" /tmp/clash-caesar-upload.yaml ;;
+		save_profile) valid_sid "$1"; save_profile "$1" /tmp/clash-caesar-upload.yaml ;;
 		fetch_template) fetch_template "$1" ;;
 		save_template) [ "$1" = new ] || valid_sid "$1"; save_template "$1" "$2" "$3" ;;
 		auto_update) auto_update ;;
@@ -1007,8 +1088,10 @@ main() {
 		probe) probe_bg 0 0 ;;
 		probe_force) probe_bg 0 1 ;;
 		_probe_worker) _probe_worker "$1" "$2" ;;
+		traffic_clear) traffic_clear ;;
+		_traffic_worker) _traffic_worker ;;
 		*)
-			echo "Usage: $0 {status|check|generate|update_profile <sid>|import_profile <sid>|fetch_template <url>|save_template <sid|new> [name] [url]|core_latest|core_update [tag]|geo_update|probe|probe_force|set_mode <mode>|service <start|stop|restart>|log [n]}" >&2
+			echo "Usage: $0 {status|check|generate|update_profile <sid>|import_profile <sid>|save_profile <sid>|fetch_template <url>|save_template <sid|new> [name] [url]|core_latest|core_update [tag]|geo_update|probe|probe_force|traffic_clear|set_mode <mode>|service <start|stop|restart>|log [n]}" >&2
 			exit 1 ;;
 	esac
 }

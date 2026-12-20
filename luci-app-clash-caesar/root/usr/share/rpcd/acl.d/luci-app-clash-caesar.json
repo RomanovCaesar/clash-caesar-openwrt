@@ -12,6 +12,8 @@
 				"/etc/clash-caesar/profiles/*": [ "read" ],
 				"/etc/clash-caesar/node-geo.json": [ "read" ],
 				"/var/run/clash-caesar/node-geo.json": [ "read" ],
+				"/etc/clash-caesar/traffic.json": [ "read" ],
+				"/var/run/clash-caesar/traffic.json": [ "read" ],
 				"/var/run/clash-caesar/template.raw": [ "read" ]
 			},
 			"cgi-io": [ "download" ]

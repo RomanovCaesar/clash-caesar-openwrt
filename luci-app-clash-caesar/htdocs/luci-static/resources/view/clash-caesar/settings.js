@@ -87,7 +87,19 @@ return view.extend({
 		['silent', 'error', 'warning', 'info', 'debug'].forEach((l) => o.value(l));
 		o.default = 'warning';
 		s.taboption('basic', form.Flag, 'ipv6', _('IPv6'), _('Proxy IPv6 traffic and answer AAAA queries.'));
-		s.taboption('basic', form.Flag, 'sniffer', _('Domain sniffing'), _('Recover domains from HTTP, TLS and QUIC. Useful in redir-host mode.'));
+		o = s.taboption('basic', form.Flag, 'auto_close_connection', _('Auto-close connections on switch'),
+			_('Automatically close active connections when switching proxy nodes so new traffic uses the selected node immediately.'));
+		o.default = '1';
+		o = s.taboption('basic', form.Value, 'delay_test_url', _('Latency test URL'),
+			_('URL requested when testing proxy node latency.'));
+		o.placeholder = 'https://www.gstatic.com/generate_204';
+		o = s.taboption('basic', form.Value, 'delay_test_timeout', _('Latency test timeout (ms)'),
+			_('Timeout in milliseconds for latency tests (500–60000).'));
+		o.datatype = 'uinteger';
+		o.placeholder = '5000';
+		o = s.taboption('basic', form.Flag, 'traffic_stats', _('Collect traffic statistics'),
+			_('Record hourly/daily traffic trends and host, proxy, rule and device rankings in the background.'));
+		o.default = '1';
 		o = s.taboption('basic', form.Value, 'memory_limit', _('Memory limit (MiB)'), _('Turns on the core\'s memory watchdog. Empty: off.'));
 		o.datatype = 'uinteger';
 
@@ -166,6 +178,44 @@ return view.extend({
 		s.option(form.DynamicList, 'direct_nameserver', _('Direct nameservers'));
 		o = s.option(form.DynamicList, 'fake_ip_filter', _('Fake-IP filter'));
 		o.depends('mode', 'fake-ip');
+
+		s = m.section(form.NamedSection, 'sniffer', 'sniffer', _('Domain sniffing'),
+			_('Recover real domains from HTTP, TLS and QUIC traffic. Useful in redir-host mode or for direct IP connections.'));
+		o = s.option(form.Flag, 'enable', _('Enable domain sniffing'));
+		o.default = '0';
+		o = s.option(form.Flag, 'override_destination', _('Override destination'),
+			_('Replace the target IP with the sniffed domain for routing and outbound connections.'));
+		o.default = '1';
+		o.depends('enable', '1');
+		o = s.option(form.Flag, 'force_dns_mapping', _('Force DNS mapping'),
+			_('Enable sniffing for traffic matched by DNS mapping.'));
+		o.default = '1';
+		o.depends('enable', '1');
+		o = s.option(form.Flag, 'parse_pure_ip', _('Parse pure IP'),
+			_('Enable sniffing for connections initiated directly by IP address.'));
+		o.default = '1';
+		o.depends('enable', '1');
+		o = s.option(form.Value, 'http_ports', _('HTTP ports'), _('Comma-separated ports or ranges, e.g. 80, 8080-8880. Leave empty to disable HTTP sniffing.'));
+		o.placeholder = '80, 8080-8880';
+		o.depends('enable', '1');
+		o = s.option(form.Value, 'tls_ports', _('TLS ports'), _('Comma-separated ports or ranges, e.g. 443, 8443.'));
+		o.placeholder = '443, 8443';
+		o.depends('enable', '1');
+		o = s.option(form.Value, 'quic_ports', _('QUIC ports'), _('Comma-separated ports or ranges, e.g. 443, 8443.'));
+		o.placeholder = '443, 8443';
+		o.depends('enable', '1');
+		o = s.option(form.DynamicList, 'force_domain', _('Force sniff domains'), _('Domains always subject to sniffing.'));
+		o.placeholder = '+.v2ex.com';
+		o.depends('enable', '1');
+		o = s.option(form.DynamicList, 'skip_domain', _('Skip sniff domains'), _('Domains excluded from sniffing.'));
+		o.placeholder = 'Mijia Cloud';
+		o.depends('enable', '1');
+		o = s.option(form.DynamicList, 'skip_src_address', _('Skip source addresses'), _('Source IPs or subnets excluded from sniffing.'));
+		o.datatype = 'or(ipaddr,cidr)';
+		o.depends('enable', '1');
+		o = s.option(form.DynamicList, 'skip_dst_address', _('Skip destination addresses'), _('Destination IPs or subnets excluded from sniffing.'));
+		o.datatype = 'or(ipaddr,cidr)';
+		o.depends('enable', '1');
 
 		return m.render().then((n) => cc.branded(n));
 	}

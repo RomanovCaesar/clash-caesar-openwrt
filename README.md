@@ -1,11 +1,11 @@
 # Clash Caesar for OpenWrt
 
-在 OpenWrt 路由器上运行 [Concord](https://github.com/mocchen/concord)（Rust 重写的 mihomo 兼容内核）的控制插件。插件本身只有 shell、awk、ucode 和 LuCI 前端（JS/CSS），不带二进制，所有架构共用一个包，压缩包总计约 150 KB（解压后约 370 KB），128 MB 闪存的路由器也能轻松装下。
+在 OpenWrt 路由器上运行 [Concord](https://github.com/mocchen/concord)（Rust 重写的 mihomo 兼容内核）的控制插件。插件本身只有 shell、awk、ucode 和 LuCI 前端（JS/CSS），不带二进制，所有架构共用一个包，压缩包总计约 180 KB（解压后约 470 KB），128 MB 闪存的路由器也能轻松装下。
 
 | 包 | 内容 |
 |---|---|
-| `clash-caesar` | procd 服务、配置生成（`caesar.sh` + `yaml.awk`）、节点出口探测（`probe.uc`）、nftables TPROXY、dnsmasq 转发、订阅/模版/内核下载、内置 cn/ru/ir 模版 |
-| `luci-app-clash-caesar` | Material Design 3 风格 LuCI 页面：概览、代理组（含世界地图与国旗分组）、订阅、设置、日志（含简体中文翻译） |
+| `clash-caesar` | procd 服务、配置生成（`caesar.sh` + `yaml.awk`）、节点出口探测（`probe.uc`）、历史流量统计（`traffic.uc`）、nftables TPROXY、dnsmasq 转发、订阅/模版/内核下载、内置 cn/ru/ir 模版 |
+| `luci-app-clash-caesar` | Material Design 3 风格 LuCI 页面（浅色/深色切换、按钮波纹反馈）：概览、代理组（世界地图与国旗分组）、连接、规则、流量统计、订阅（含在线编辑）、外部资源、设置（含域名嗅探细项）、日志（实时流与系统日志），含简体中文翻译 |
 
 ## 要求
 
@@ -60,7 +60,16 @@ make package/clash-caesar/compile package/luci-app-clash-caesar/compile V=s
 
 - 生成内核配置时追加 4 个隐藏分组 `__caesar_probe_0..3`（`include-all: true`、`hidden: true`）和 4 个只监听 `127.0.0.1` 的 `mixed` 入站，入站通过 `proxy` 绑定到对应探测分组。
 - 内核启动或热重载后，`probe.uc` 通过 `ucode`（`uclient` + `uloop`）并发切分组并经对应探测端口访问 `ipinfo.io/json` 查询节点出口 IP、国家与 ASN（中国大陆出口再用 `myip.ipip.net` 细分到省份），不会改动用户当前选中的节点；结果缓存 24 小时（`/etc/clash-caesar/node-geo.json`，探测过程中的实时进度写在 `/var/run/clash-caesar/node-geo.json`，避免频繁写闪存）。
-- 代理组页与桌面版一致：左侧分组卡片支持搜索、定位当前节点、整组测速、按出口国家折叠与国旗显示、排序与简洁/详细模式；右侧为可缩放平移的节点世界地图（`world.json` 已按 Natural Earth 投影预计算，路由器端无需 `d3`），分隔条可拖动，出口 IP 默认隐藏后两段。
+- 代理组页与桌面版一致：左侧分组卡片支持搜索、定位当前节点、整组测速、按出口国家折叠与国旗显示、排序与简洁/详细模式；右侧为可缩放平移的节点世界地图（`world.json` 已按 Natural Earth 投影预计算，路由器端无需 `d3`），分隔条可拖动，出口 IP 默认隐藏后两段。可在设置中配置切换节点自动断开连接、自定义测速 URL 与超时时间。
+
+**实时连接、规则、外部资源、历史流量统计与实时日志**
+
+- **连接**：实时查看活跃与已关闭连接，支持搜索、按时间/速率/流量/主机排序、暂停刷新、单条或全部断开以及连接详情弹窗。
+- **规则**：查看当前生效的分流规则、命中次数与命中率，支持搜索和实时启用/停用单条规则（`PATCH /rules/disable`）。
+- **外部资源**：查看并单个/批量更新 `proxy-providers`、`rule-providers` 以及 Geo 数据。
+- **流量统计**：后台 `traffic.uc` 每 5 秒统计连接增量并按小时（24h）和按天（7d / 30d）汇总，实时结果写入 tmpfs（`/var/run/clash-caesar/traffic.json`），每 15 分钟及退出时才持久化到闪存（`/etc/clash-caesar/traffic.json`）；前端使用纯 SVG 绘制上传/下载趋势图，并提供按域名、代理节点、规则与局域网设备的今日/累计排行。
+- **日志**：支持内核 WebSocket 实时日志流与系统 `logread` 切换，提供级别过滤、关键字搜索、暂停、清空与复制。
+- **订阅编辑与域名嗅探**：已下载的订阅可直接在网页内编辑 YAML 并热重载（保留流量/到期信息）；设置页提供完整的 `sniffer` 域名嗅探配置（HTTP/TLS/QUIC 端口、强制/跳过域名、跳过源/目标地址等）。
 
 **自定义模版**（与桌面版、m-ui 相同）：可以从网址导入、从文件导入、从已下载的订阅生成。导入时清理：去掉 `proxies`、`proxy-providers` 和所有注释；原来列了节点或从节点集合取节点的分组标记为 `include-all-proxies`；直接指向节点的规则改指向第一个放节点的分组，并显示清理统计。导入后可以查看、编辑（只校验不清理）、重命名、设为全局模版、删除；内置模版可以查看。比桌面版多一项：从网址导入的模版记住网址，可以点「更新」重新下载（同样清理）。
 

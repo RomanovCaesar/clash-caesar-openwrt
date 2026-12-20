@@ -16,6 +16,21 @@ done
 
 [ -n "$(uci -q get clash-caesar.main.node_geo)" ] || uci -q set clash-caesar.main.node_geo='1'
 [ -n "$(uci -q get clash-caesar.main.hide_exit_ip)" ] || uci -q set clash-caesar.main.hide_exit_ip='1'
+[ -n "$(uci -q get clash-caesar.main.auto_close_connection)" ] || uci -q set clash-caesar.main.auto_close_connection='1'
+[ -n "$(uci -q get clash-caesar.main.delay_test_url)" ] || uci -q set clash-caesar.main.delay_test_url='https://www.gstatic.com/generate_204'
+[ -n "$(uci -q get clash-caesar.main.delay_test_timeout)" ] || uci -q set clash-caesar.main.delay_test_timeout='5000'
+[ -n "$(uci -q get clash-caesar.main.traffic_stats)" ] || uci -q set clash-caesar.main.traffic_stats='1'
+
+if [ -z "$(uci -q get clash-caesar.sniffer)" ]; then
+	uci -q set clash-caesar.sniffer=sniffer
+	uci -q set clash-caesar.sniffer.enable="$(uci -q get clash-caesar.main.sniffer || echo 0)"
+	uci -q set clash-caesar.sniffer.override_destination='1'
+	uci -q set clash-caesar.sniffer.force_dns_mapping='1'
+	uci -q set clash-caesar.sniffer.parse_pure_ip='1'
+	uci -q set clash-caesar.sniffer.http_ports='80, 8080-8880'
+	uci -q set clash-caesar.sniffer.tls_ports='443, 8443'
+	uci -q set clash-caesar.sniffer.quic_ports='443, 8443'
+fi
 
 uci -q commit clash-caesar
 exit 0

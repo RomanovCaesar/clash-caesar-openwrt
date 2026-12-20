@@ -187,6 +187,10 @@ return view.extend({
 
 		this.proxies = (data[1] && data[1].proxies) || {};
 		this.coreMode = (data[2] && data[2].mode) || uci.get('clash-caesar', 'main', 'mode') || 'rule';
+		this.autoCloseConnection = uci.get('clash-caesar', 'main', 'auto_close_connection') !== '0';
+		this.delayTestUrl = String(uci.get('clash-caesar', 'main', 'delay_test_url') || '').trim();
+		const dt = parseInt(uci.get('clash-caesar', 'main', 'delay_test_timeout'), 10);
+		this.delayTestTimeout = (dt >= 500 && dt <= 60000) ? dt : 5000;
 		this.geoState = data[3] || { running: false, done: 0, total: 0, nodes: {} };
 		this.world = data[4] || null;
 
@@ -329,7 +333,8 @@ return view.extend({
 					this.proxies[groupName].fixed = proxyName;
 			}
 			this.refreshUI();
-			return this.reloadProxies();
+			const closeP = this.autoCloseConnection ? cc.api('DELETE', '/connections').catch(() => null) : Promise.resolve();
+			return closeP.then(() => this.reloadProxies());
 		}).catch((e) => ui.addNotification(null, E('p', e.message), 'danger'));
 	},
 
@@ -349,10 +354,11 @@ return view.extend({
 		this.testingNodes[key] = true;
 		this.refreshGroups();
 		const prov = proxy['provider-name'];
-		const url = encodeURIComponent(testUrl || TEST_URL);
+		const url = encodeURIComponent(this.delayTestUrl || testUrl || TEST_URL);
+		const timeout = this.delayTestTimeout || 5000;
 		const path = prov
-			? '/providers/proxies/' + encodeURIComponent(prov) + '/' + encodeURIComponent(proxy.name) + '/healthcheck?url=' + url + '&timeout=5000'
-			: '/proxies/' + encodeURIComponent(proxy.name) + '/delay?url=' + url + '&timeout=5000';
+			? '/providers/proxies/' + encodeURIComponent(prov) + '/' + encodeURIComponent(proxy.name) + '/healthcheck?url=' + url + '&timeout=' + timeout
+			: '/proxies/' + encodeURIComponent(proxy.name) + '/delay?url=' + url + '&timeout=' + timeout;
 		return cc.api('GET', path).then((res) => {
 			const d = (res && typeof res.delay === 'number') ? res.delay : 0;
 			if (this.proxies[proxy.name]) {
@@ -380,7 +386,7 @@ return view.extend({
 			this.setGroupOpen(name, true);
 		this.testingGroups[name] = true;
 		this.refreshGroups();
-		const q = '?url=' + encodeURIComponent(group.testUrl || TEST_URL) + '&timeout=5000';
+		const q = '?url=' + encodeURIComponent(this.delayTestUrl || group.testUrl || TEST_URL) + '&timeout=' + (this.delayTestTimeout || 5000);
 		return cc.api('GET', '/group/' + encodeURIComponent(name) + '/delay' + q)
 			.catch(() => null)
 			.then(() => this.reloadProxies())
@@ -460,6 +466,7 @@ return view.extend({
 		}, text);
 		btn.addEventListener('click', (e) => {
 			e.stopPropagation();
+			btn.blur();
 			this.testSingleProxy(proxy, group.testUrl);
 		});
 		return btn;
@@ -535,14 +542,15 @@ return view.extend({
 	},
 
 	populateGroupBody(bodyEl, group, items) {
-		while (bodyEl.firstChild)
-			bodyEl.removeChild(bodyEl.firstChild);
 		if (!this.groupOpen[group.name]) {
+			if (bodyEl.firstChild)
+				bodyEl.replaceChildren();
 			bodyEl.style.display = 'none';
 			return;
 		}
 		bodyEl.style.display = '';
 
+		const frag = document.createDocumentFragment();
 		const nonNodes = items.filter((p) => !geo.isNodeMember(p));
 		const nodes = items.filter((p) => geo.isNodeMember(p));
 		const byRegion = {};
@@ -559,12 +567,13 @@ return view.extend({
 		const onlyUnknown = regionOrder.length === 1 && regionOrder[0] === geo.UNKNOWN_REGION;
 		if (!this.prefs.groupByCountry || regionOrder.length === 0 || onlyUnknown) {
 			if (items.length)
-				bodyEl.appendChild(this.renderNodeGrid(items, group));
+				frag.appendChild(this.renderNodeGrid(items, group));
+			bodyEl.replaceChildren(frag);
 			return;
 		}
 
 		if (nonNodes.length)
-			bodyEl.appendChild(this.renderNodeGrid(nonNodes, group));
+			frag.appendChild(this.renderNodeGrid(nonNodes, group));
 
 		regionOrder.sort((a, b) => Number(a === geo.UNKNOWN_REGION) - Number(b === geo.UNKNOWN_REGION));
 		regionOrder.forEach((reg) => {
@@ -587,13 +596,15 @@ return view.extend({
 				arrow
 			].filter(Boolean));
 			header.addEventListener('click', () => {
+				header.blur();
 				this.setRegionOpen(group.name, reg, !open);
 				this.refreshGroups();
 			});
-			bodyEl.appendChild(header);
+			frag.appendChild(header);
 			if (open)
-				bodyEl.appendChild(this.renderNodeGrid(list, group));
+				frag.appendChild(this.renderNodeGrid(list, group));
 		});
+		bodyEl.replaceChildren(frag);
 	},
 
 	ensureGroupCard(group) {
@@ -721,6 +732,11 @@ return view.extend({
 	refreshGroups() {
 		if (!this.listEl)
 			return;
+		const savedListTop = this.listEl.scrollTop;
+		const mainScroller = document.querySelector('.main');
+		const savedMainTop = mainScroller ? mainScroller.scrollTop : 0;
+		const savedWinY = window.scrollY || 0;
+
 		const groups = this.orderedGroups();
 		const activeNames = {};
 		groups.forEach((g, idx) => {
@@ -763,6 +779,12 @@ return view.extend({
 				delete this.groupCards[name];
 			}
 		});
+
+		this.listEl.scrollTop = savedListTop;
+		if (mainScroller && mainScroller.scrollTop !== savedMainTop)
+			mainScroller.scrollTop = savedMainTop;
+		if ((window.scrollY || 0) !== savedWinY)
+			window.scrollTo(window.scrollX || 0, savedWinY);
 	},
 
 	// ---- Right Pane: World Map ----
@@ -1278,18 +1300,22 @@ return view.extend({
 		return sp;
 	},
 
-	reloadProxies() {
+	reloadProxies(fromPoll) {
 		return Promise.all([
 			this.fetchAllProxies(),
 			cc.api('GET', '/configs').catch(() => null),
 			geo.loadNodeGeo().catch(() => null)
 		]).then((res) => {
-			if (res[0] && res[0].proxies)
-				this.proxies = res[0].proxies;
-			if (res[1] && res[1].mode)
-				this.coreMode = res[1].mode;
-			if (res[2])
-				this.geoState = res[2];
+			const nextProxies = (res[0] && res[0].proxies) || this.proxies;
+			const nextMode = (res[1] && res[1].mode) || this.coreMode;
+			const nextGeo = res[2] || this.geoState;
+			const sig = JSON.stringify([nextMode, nextProxies, nextGeo]);
+			if (fromPoll && sig === this.lastPollSig)
+				return;
+			this.lastPollSig = sig;
+			this.proxies = nextProxies;
+			this.coreMode = nextMode;
+			this.geoState = nextGeo;
 			this.refreshUI();
 		}).catch(() => {});
 	},
@@ -1403,7 +1429,7 @@ return view.extend({
 		poll.add(() => {
 			if (Object.keys(this.testingGroups).length > 0)
 				return Promise.resolve();
-			return this.reloadProxies();
+			return this.reloadProxies(true);
 		}, 4);
 
 		window.requestAnimationFrame(() => {

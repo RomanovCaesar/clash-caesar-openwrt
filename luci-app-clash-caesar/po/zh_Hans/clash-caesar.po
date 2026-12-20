@@ -3,8 +3,32 @@ msgstr ""
 "Content-Type: text/plain; charset=UTF-8\n"
 "Language: zh_Hans\n"
 
+msgid "%d conn"
+msgstr "%d 连接"
+
+msgid "%d connections"
+msgstr "%d 条连接"
+
+msgid "%d d ago"
+msgstr "%d 天前"
+
+msgid "%d entries"
+msgstr "%d 条"
+
+msgid "%d hr ago"
+msgstr "%d 小时前"
+
+msgid "%d min ago"
+msgstr "%d 分钟前"
+
+msgid "%d nodes"
+msgstr "%d 个节点"
+
 msgid "%d nodes with unknown location"
 msgstr "%d 个节点位置未知"
+
+msgid "%d rules"
+msgstr "%d 条规则"
 
 msgid "%s is the latest release."
 msgstr "%s 已是最新版本。"
@@ -21,6 +45,15 @@ msgstr "0 表示关闭自动更新。"
 msgid "0 turns it off."
 msgstr "0 表示关闭。"
 
+msgid "24 hours"
+msgstr "24 小时"
+
+msgid "30 days"
+msgstr "30 天"
+
+msgid "7 days"
+msgstr "7 天"
+
 msgid "A group in proxy-groups has no name"
 msgstr "proxy-groups 里有缺少 name 的分组"
 
@@ -36,6 +69,12 @@ msgstr "模版里不能包含节点（proxies、proxy-providers）"
 msgid "A template is a Clash YAML with proxy-groups and rules. Importing removes the nodes and comments, and marks the groups that receive nodes with include-all-proxies."
 msgstr "模版是带 proxy-groups 和 rules 的 Clash YAML。导入时会去掉节点和注释，放节点的分组标记为 include-all-proxies。"
 
+msgid "Active"
+msgstr "活跃"
+
+msgid "Active connections"
+msgstr "活跃连接"
+
 msgid "Active profile"
 msgstr "当前订阅"
 
@@ -45,11 +84,29 @@ msgstr "添加订阅"
 msgid "Advanced"
 msgstr "高级"
 
+msgid "All connections closed"
+msgstr "已关闭全部连接"
+
+msgid "All levels"
+msgstr "全部级别"
+
+msgid "All time"
+msgstr "累计"
+
 msgid "Auto update (hours)"
 msgstr "自动更新（小时）"
 
+msgid "Auto-close connections on switch"
+msgstr "切换节点时自动断开连接"
+
+msgid "Automatically close active connections when switching proxy nodes so new traffic uses the selected node immediately."
+msgstr "切换代理节点后自动关闭现有连接，使新流量立即切换到目标节点。"
+
 msgid "Basic"
 msgstr "基本"
+
+msgid "Blocked by HTTPS"
+msgstr "已被 HTTPS 拦截"
 
 msgid "Bootstrap nameservers"
 msgstr "引导 DNS"
@@ -93,8 +150,29 @@ msgstr "Clash Caesar"
 msgid "Clash REST API, also usable by dashboards such as zashboard or metacubexd."
 msgstr "Clash REST API，也可以给 zashboard、metacubexd 等面板使用。"
 
+msgid "Clear"
+msgstr "清空"
+
+msgid "Clear traffic statistics"
+msgstr "清空流量统计"
+
 msgid "Close"
 msgstr "关闭"
+
+msgid "Close all"
+msgstr "全部断开"
+
+msgid "Closed"
+msgstr "已关闭"
+
+msgid "Collect traffic statistics"
+msgstr "记录历史流量统计"
+
+msgid "Comma-separated ports or ranges, e.g. 443, 8443."
+msgstr "逗号分隔的端口或范围，例如 443, 8443。"
+
+msgid "Comma-separated ports or ranges, e.g. 80, 8080-8880. Leave empty to disable HTTP sniffing."
+msgstr "逗号分隔的端口或范围，例如 80, 8080-8880；留空则关闭 HTTP 嗅探。"
 
 msgid "Command failed (%d)"
 msgstr "命令执行失败（%d）"
@@ -102,8 +180,17 @@ msgstr "命令执行失败（%d）"
 msgid "Concord core"
 msgstr "Concord 内核"
 
+msgid "Connected"
+msgstr "已连接"
+
+msgid "Connecting…"
+msgstr "正在连接…"
+
+msgid "Connection details"
+msgstr "连接详情"
+
 msgid "Connections"
-msgstr "连接数"
+msgstr "连接"
 
 msgid "Controller port"
 msgstr "控制接口端口"
@@ -114,8 +201,20 @@ msgstr "控制接口密钥"
 msgid "Controller unreachable: %s"
 msgstr "控制接口不可达：%s"
 
+msgid "Copied to clipboard"
+msgstr "已复制到剪贴板"
+
+msgid "Copy"
+msgstr "复制"
+
+msgid "Copy failed"
+msgstr "复制失败"
+
 msgid "Core"
 msgstr "内核"
+
+msgid "Core live"
+msgstr "内核实时日志"
 
 msgid "Core outbound mark"
 msgstr "内核出站标记"
@@ -123,11 +222,17 @@ msgstr "内核出站标记"
 msgid "Core path"
 msgstr "内核路径"
 
+msgid "Current speed"
+msgstr "当前速率"
+
 msgid "Custom templates"
 msgstr "自定义模版"
 
 msgid "DNS"
 msgstr "DNS"
+
+msgid "DNS mode"
+msgstr "DNS 模式"
 
 msgid "DNS port"
 msgstr "DNS 端口"
@@ -147,8 +252,17 @@ msgstr "全局模版"
 msgid "Delay"
 msgstr "延迟"
 
+msgid "Destination"
+msgstr "目标地址"
+
+msgid "Destination IPs or subnets excluded from sniffing."
+msgstr "不进行嗅探的目标 IP 或网段。"
+
 msgid "Detailed info"
 msgstr "详细信息"
+
+msgid "Device"
+msgstr "设备"
 
 msgid "Devices or subnets that skip the proxy."
 msgstr "这些设备或网段不走代理。"
@@ -162,11 +276,23 @@ msgstr "直连模式"
 msgid "Direct nameservers"
 msgstr "直连 DNS"
 
+msgid "Disconnect"
+msgstr "断开"
+
+msgid "Disconnected"
+msgstr "未连接"
+
 msgid "Display settings"
 msgstr "显示设置"
 
 msgid "Domain sniffing"
 msgstr "域名嗅探"
+
+msgid "Domains always subject to sniffing."
+msgstr "始终强制嗅探的域名。"
+
+msgid "Domains excluded from sniffing."
+msgstr "跳过嗅探的域名。"
 
 msgid "Done"
 msgstr "完成"
@@ -189,6 +315,9 @@ msgstr "拖动调整列表与地图的宽度，双击恢复默认"
 msgid "Edit content"
 msgstr "编辑"
 
+msgid "Edit subscription: %s"
+msgstr "编辑订阅：%s"
+
 msgid "Edit template: %s"
 msgstr "编辑模版：%s"
 
@@ -197,6 +326,18 @@ msgstr "分组是空的: %s"
 
 msgid "Enable"
 msgstr "启用"
+
+msgid "Enable / disable rule"
+msgstr "启用 / 停用规则"
+
+msgid "Enable domain sniffing"
+msgstr "启用域名嗅探"
+
+msgid "Enable sniffing for connections initiated directly by IP address."
+msgstr "对直接通过 IP 发起的连接启用嗅探。"
+
+msgid "Enable sniffing for traffic matched by DNS mapping."
+msgstr "对经 DNS 映射命中的连接启用嗅探。"
 
 msgid "Enable subscription templates"
 msgstr "启用订阅模版"
@@ -222,8 +363,29 @@ msgstr "Fake-IP 网段"
 msgid "Fallback nameservers"
 msgstr "后备 DNS"
 
+msgid "Filter by domain, type or target group…"
+msgstr "按域名、类型或目标分组筛选…"
+
+msgid "Filter by host, IP, rule or proxy…"
+msgstr "按域名、IP、规则或代理筛选…"
+
+msgid "Filter log entries…"
+msgstr "按关键字过滤日志…"
+
+msgid "Filter rankings…"
+msgstr "筛选排行…"
+
+msgid "Filter rule providers…"
+msgstr "筛选规则集…"
+
 msgid "Firewall"
 msgstr "防火墙"
+
+msgid "Force DNS mapping"
+msgstr "强制 DNS 映射"
+
+msgid "Force sniff domains"
+msgstr "强制嗅探域名"
 
 msgid "Generate a template from a subscription"
 msgstr "从订阅生成模版"
@@ -267,6 +429,9 @@ msgstr "分组缺少 type: %s"
 msgid "HTTP and SOCKS5 for LAN devices."
 msgstr "供局域网设备使用的 HTTP 和 SOCKS5 端口。"
 
+msgid "HTTP ports"
+msgstr "HTTP 端口"
+
 msgid "HTTP proxy for downloads while the core is stopped, e.g. http://192.168.1.2:7890. Needs curl. Use it, or upload the core file, when GitHub is blocked."
 msgstr "内核未运行时下载用的 HTTP 代理，例如 http://192.168.1.2:7890，需要安装 curl。GitHub 连不上时用它，或者直接上传内核文件。"
 
@@ -278,6 +443,9 @@ msgstr "隐藏不可用节点"
 
 msgid "Hijack LAN DNS"
 msgstr "劫持局域网 DNS"
+
+msgid "Host"
+msgstr "域名 / 主机"
 
 msgid "IPv6"
 msgstr "IPv6"
@@ -293,6 +461,9 @@ msgstr "从文件导入"
 
 msgid "Import subscription template"
 msgstr "导入订阅模版"
+
+msgid "Inbound"
+msgstr "入站"
 
 msgid "Information mode"
 msgstr "信息模式"
@@ -320,6 +491,12 @@ msgstr "伊朗"
 
 msgid "LAN interfaces"
 msgstr "局域网接口"
+
+msgid "Latency test URL"
+msgstr "延迟测试 URL"
+
+msgid "Latency test timeout (ms)"
+msgstr "延迟测试超时（毫秒）"
 
 msgid "Latest release: %s (installed: %s)"
 msgstr "最新版本：%s（已安装：%s）"
@@ -354,6 +531,9 @@ msgstr "正在查询节点出口位置 %d/%d"
 msgid "LuCI is open over HTTPS but the core controller is plain HTTP, so the browser blocks it. Open LuCI over HTTP."
 msgstr "当前用 HTTPS 打开 LuCI，而内核控制接口是 HTTP，浏览器会拦截。请用 HTTP 打开 LuCI。"
 
+msgid "LuCI is open over HTTPS so browser WebSocket to the plain HTTP core controller is blocked. Use System log or open LuCI over HTTP."
+msgstr "LuCI 当前通过 HTTPS 打开，浏览器会拦截明文 HTTP 控制接口的 WebSocket。请切换到系统日志或改用 HTTP 访问 LuCI。"
+
 msgid "Memory"
 msgstr "内存"
 
@@ -375,26 +555,56 @@ msgstr "名称"
 msgid "Nameservers"
 msgstr "DNS 服务器"
 
+msgid "Network"
+msgstr "网络"
+
+msgid "Never"
+msgstr "从未"
+
+msgid "Newest"
+msgstr "最新"
+
 msgid "Next"
 msgstr "下一步"
 
 msgid "No Concord build is published for %s. Build one yourself and set the core path."
 msgstr "Concord 没有发布 %s 的版本，请自行编译并填写内核路径。"
 
+msgid "No connections"
+msgstr "暂无连接"
+
 msgid "No log entries yet."
 msgstr "暂无日志。"
+
+msgid "No matching rule providers"
+msgstr "没有匹配的规则集"
+
+msgid "No matching rules"
+msgstr "没有匹配的规则"
+
+msgid "No proxy providers configured in the active profile."
+msgstr "当前配置未定义外部节点集合（proxy-providers）。"
 
 msgid "No proxy-groups"
 msgstr "缺少 proxy-groups 分组"
 
+msgid "No rule providers configured in the active profile."
+msgstr "当前配置未定义外部规则集（rule-providers）。"
+
 msgid "No rules"
 msgstr "缺少 rules 规则"
+
+msgid "No statistics yet"
+msgstr "暂无统计数据"
 
 msgid "No subscription has been downloaded yet"
 msgstr "还没有已下载的订阅"
 
 msgid "No template"
 msgstr "不使用模版"
+
+msgid "No traffic recorded yet."
+msgstr "尚未记录到流量数据。"
 
 msgid "No warnings"
 msgstr "没有警告"
@@ -441,8 +651,17 @@ msgstr "排序"
 msgid "Other"
 msgstr "其他"
 
+msgid "Override destination"
+msgstr "覆盖目标地址"
+
 msgid "Overview"
 msgstr "概览"
+
+msgid "Parse pure IP"
+msgstr "解析纯 IP 流量"
+
+msgid "Pause"
+msgstr "暂停"
 
 msgid "Plain IP servers used to resolve the names of the servers below."
 msgstr "纯 IP 的 DNS，用来解析下面各服务器的域名。"
@@ -456,11 +675,17 @@ msgstr "端口"
 msgid "Profile"
 msgstr "订阅"
 
+msgid "Profile saved"
+msgstr "订阅已保存"
+
 msgid "Profile updated"
 msgstr "订阅已更新"
 
 msgid "Profiles"
 msgstr "订阅"
+
+msgid "Proxy"
+msgstr "代理节点"
 
 msgid "Proxy IPv6 traffic and answer AAAA queries."
 msgstr "代理 IPv6 流量并返回 AAAA 记录。"
@@ -468,8 +693,14 @@ msgstr "代理 IPv6 流量并返回 AAAA 记录。"
 msgid "Proxy UDP"
 msgstr "代理 UDP"
 
+msgid "Proxy chain"
+msgstr "代理链路"
+
 msgid "Proxy groups"
 msgstr "代理组"
+
+msgid "Proxy providers"
+msgstr "节点集合"
 
 msgid "Proxy server nameservers"
 msgstr "代理节点域名 DNS"
@@ -480,20 +711,32 @@ msgstr "代理路由器自身"
 msgid "Put it on USB storage if flash is small; the core is about 30 MB."
 msgstr "内核约 30 MB，闪存小的话放到 U 盘上。"
 
+msgid "QUIC ports"
+msgstr "QUIC 端口"
+
 msgid "Query ipinfo.io over HTTP through each node (and myip.ipip.net for mainland China provinces) to group nodes by country and mark them on the map. Selected nodes are never changed; results are cached for 24 hours."
 msgstr "经每个节点以 HTTP 访问 ipinfo.io 查询出口 IP 所在国家（中国大陆出口再用 myip.ipip.net 查到省份），用于按国家分组和在地图上标注。查询不会改变当前选中的节点，结果缓存 24 小时。"
 
 msgid "Reading the template…"
 msgstr "正在读取模版…"
 
-msgid "Recover domains from HTTP, TLS and QUIC. Useful in redir-host mode."
-msgstr "从 HTTP、TLS、QUIC 中还原域名，redir-host 模式下有用。"
+msgid "Record hourly/daily traffic trends and host, proxy, rule and device rankings in the background."
+msgstr "在后台按小时/天记录流量趋势以及域名、节点、规则、局域网设备排行。"
+
+msgid "Recover real domains from HTTP, TLS and QUIC traffic. Useful in redir-host mode or for direct IP connections."
+msgstr "从 HTTP、TLS 和 QUIC 流量中还原真实域名，适用于 redir-host 模式或纯 IP 直连场景。"
 
 msgid "Redirect DNS sent to other servers back to dnsmasq."
 msgstr "把发往其他 DNS 服务器的查询重定向回 dnsmasq。"
 
+msgid "Refresh"
+msgstr "刷新"
+
 msgid "Release repository"
 msgstr "发布仓库"
+
+msgid "Remote destination"
+msgstr "远端目标"
 
 msgid "Removed %d nodes, %d node providers and all comments. %d groups (%d hold nodes), %d rules; %d rules that pointed at a node now point at a group that holds nodes."
 msgstr "已去掉 %d 个节点、%d 个节点集合和所有注释；共 %d 个分组（%d 个放节点）、%d 条规则，其中 %d 条原本指向节点的规则已改指向放节点的分组。"
@@ -507,11 +750,20 @@ msgstr "分组名重复: %s"
 msgid "Replace the proxy groups and rules of a subscription with those of a template, keeping its nodes. The subscription file is never changed: turn this off to run it as written."
 msgstr "开启后，订阅里的分组和分流规则会换成模版里的，节点保持不变。订阅文件本身不会被修改，关闭后按订阅原样运行。"
 
+msgid "Replace the target IP with the sniffed domain for routing and outbound connections."
+msgstr "使用嗅探到的域名替换原目标 IP，用于规则匹配和出站连接。"
+
+msgid "Resources"
+msgstr "外部资源"
+
 msgid "Respect rules"
 msgstr "遵守规则"
 
 msgid "Restart"
 msgstr "重启"
+
+msgid "Resume"
+msgstr "继续"
 
 msgid "Route table"
 msgstr "路由表"
@@ -521,6 +773,12 @@ msgstr "规则"
 
 msgid "Rule points to a group that does not exist: %s → %s"
 msgstr "规则指向不存在的分组: %s → %s"
+
+msgid "Rule providers"
+msgstr "规则集"
+
+msgid "Rules"
+msgstr "规则"
 
 msgid "Running (PID %d)"
 msgstr "运行中（PID %d）"
@@ -552,17 +810,44 @@ msgstr "设置"
 msgid "Show hidden proxy groups"
 msgstr "显示隐藏代理组"
 
+msgid "Show more"
+msgstr "加载更多"
+
+msgid "Show more (%d remaining)"
+msgstr "加载更多（剩余 %d 条）"
+
 msgid "Show node map"
 msgstr "显示节点地图"
 
 msgid "Simple info"
 msgstr "简洁信息"
 
+msgid "Skip destination addresses"
+msgstr "跳过目标地址"
+
+msgid "Skip sniff domains"
+msgstr "跳过嗅探域名"
+
+msgid "Skip source addresses"
+msgstr "跳过源地址"
+
+msgid "Sniff host"
+msgstr "嗅探域名"
+
 msgid "Source"
 msgstr "来源"
 
+msgid "Source IPs or subnets excluded from sniffing."
+msgstr "不进行嗅探的来源 IP 或网段。"
+
+msgid "Speed"
+msgstr "速率"
+
 msgid "Start"
 msgstr "启动"
+
+msgid "Started"
+msgstr "开始时间"
 
 msgid "Status"
 msgstr "状态"
@@ -590,6 +875,12 @@ msgstr "切换到深色模式"
 
 msgid "Switch to light mode"
 msgstr "切换到浅色模式"
+
+msgid "System log"
+msgstr "系统日志"
+
+msgid "TLS ports"
+msgstr "TLS 端口"
 
 msgid "TPROXY mark"
 msgstr "TPROXY 标记"
@@ -642,14 +933,38 @@ msgstr "模版超过 2 MB"
 msgid "The template needs a name"
 msgstr "模版名称不能为空"
 
+msgid "This will erase all saved hourly, daily and ranking traffic data."
+msgstr "此操作将清除所有已保存的小时、每日流量趋势及排行记录。"
+
 msgid "Timeout"
 msgstr "超时"
+
+msgid "Timeout in milliseconds for latency tests (500–60000)."
+msgstr "测速超时时间，单位毫秒（500–60000）。"
+
+msgid "Today"
+msgstr "今日"
 
 msgid "Total traffic"
 msgstr "累计流量"
 
 msgid "Traffic"
 msgstr "流量"
+
+msgid "Traffic rankings"
+msgstr "流量排行"
+
+msgid "Traffic statistics"
+msgstr "流量统计"
+
+msgid "Traffic statistics cleared"
+msgstr "已清空流量统计"
+
+msgid "Traffic statistics collection is disabled in Settings. Enable it to record historical traffic."
+msgstr "已在设置中关闭历史流量统计。启用后将自动记录趋势与排行。"
+
+msgid "Traffic trend"
+msgstr "流量趋势"
 
 msgid "Transparent proxy"
 msgstr "透明代理"
@@ -663,11 +978,17 @@ msgstr "类型"
 msgid "URL"
 msgstr "链接"
 
+msgid "URL requested when testing proxy node latency."
+msgstr "测试代理节点延迟时请求的 URL。"
+
 msgid "Unpin"
 msgstr "取消固定"
 
 msgid "Update"
 msgstr "更新"
+
+msgid "Update all"
+msgstr "全部更新"
 
 msgid "Update core"
 msgstr "更新内核"
@@ -677,6 +998,12 @@ msgstr "更新 Geo 数据"
 
 msgid "Update through the proxy"
 msgstr "通过代理更新"
+
+msgid "Updated %s"
+msgstr "已更新 %s"
+
+msgid "Updated: %s"
+msgstr "更新时间：%s"
 
 msgid "Upload"
 msgstr "上传"
@@ -708,6 +1035,9 @@ msgstr "查看模版：%s"
 msgid "Visibility"
 msgstr "显示内容"
 
+msgid "Waiting for core log entries…"
+msgstr "等待内核实时日志…"
+
 msgid "YAML parse error: %s"
 msgstr "YAML 解析失败: %s"
 
@@ -719,6 +1049,9 @@ msgstr "已安装（版本未知）"
 
 msgid "ipinfo token"
 msgstr "ipinfo Token"
+
+msgid "just now"
+msgstr "刚刚"
 
 msgid "nftables TPROXY for LAN traffic, and dnsmasq forwards queries to the core."
 msgstr "用 nftables TPROXY 接管局域网流量，dnsmasq 把查询转发给内核。"

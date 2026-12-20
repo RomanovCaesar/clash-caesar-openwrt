@@ -39,6 +39,11 @@ return view.extend({
 		return cc.status().then((st) => {
 			this.st = st;
 			this.setCell(sid, this.fileInfo(kind, sid));
+			if (kind === 'profiles') {
+				const btn = document.querySelector('.cbi-section-table-row[data-sid="%s"] .cc-edit-profile-btn'.format(sid));
+				if (btn)
+					btn.disabled = !(this.st.profiles && this.st.profiles[sid]);
+			}
 		});
 	},
 
@@ -169,6 +174,32 @@ return view.extend({
 		return cc.readFile(path).then((t) => { area.value = t; }, (e) => { area.value = '# ' + e.message; });
 	},
 
+	// Edit a downloaded subscription YAML directly on the router (preserves traffic/expire info).
+	editProfileDialog(sid) {
+		const name = uci.get('clash-caesar', sid, 'name') || sid;
+		const path = '/etc/clash-caesar/profiles/' + sid + '.yaml';
+		const area = E('textarea', {
+			'class': 'cbi-input-textarea', 'spellcheck': 'false', 'wrap': 'off',
+			'style': 'width:100%;height:60vh;font-family:monospace;font-size:12px'
+		});
+		const saveBtn = E('button', {
+			'class': 'btn cbi-button-action',
+			'click': ui.createHandlerFn(this, () => tpl.lib().then(() => {
+				tpl.decode(area.value);
+				return cc.writeFile(UPLOAD, area.value).then(() => cc.exec(['save_profile', sid]));
+			}).then(() => {
+				ui.hideModal();
+				ui.addNotification(null, E('p', _('Profile saved')), 'info');
+				return this.afterJob('profiles', sid);
+			}, (e) => this.fail(e)))
+		}, _('Save'));
+		ui.showModal(_('Edit subscription: %s').format(name), [
+			area,
+			E('div', { 'class': 'right' }, [E('button', { 'class': 'btn', 'click': ui.hideModal }, _('Cancel')), ' ', saveBtn])
+		]);
+		return cc.readFile(path).then((t) => { area.value = t; }, (e) => { area.value = '# ' + e.message; });
+	},
+
 	render(data) {
 		this.st = data[1] || {};
 		const view = this;
@@ -212,6 +243,20 @@ return view.extend({
 		s.anonymous = true;
 		s.sortable = true;
 		s.nodescriptions = true;
+
+		s.renderRowActions = function(sid) {
+			const td = form.GridSection.prototype.renderRowActions.call(this, sid);
+			const box = td.querySelector('div') || td;
+			const hasFile = Boolean(view.st.profiles && view.st.profiles[sid]);
+			const editBtn = E('button', {
+				'type': 'button',
+				'class': 'btn cbi-button cbi-button-neutral cc-edit-profile-btn',
+				'disabled': hasFile ? null : true,
+				'click': ui.createHandlerFn(view, 'editProfileDialog', sid)
+			}, _('Edit content'));
+			box.insertBefore(editBtn, box.firstChild);
+			return td;
+		};
 
 		o = s.option(form.Value, 'name', _('Name'));
 		o.rmempty = false;

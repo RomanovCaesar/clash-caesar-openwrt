@@ -474,6 +474,9 @@ msgstr "安装内核"
 msgid "Install it on the Settings page"
 msgstr "去设置页安装"
 
+msgid "Install kmod-tun"
+msgstr "安装 kmod-tun"
+
 msgid "Installed. Reload the page to see the new version."
 msgstr "已安装，刷新页面查看新版本。"
 
@@ -539,6 +542,12 @@ msgstr "内存"
 
 msgid "Memory limit (MiB)"
 msgstr "内存上限（MiB）"
+
+msgid "Method"
+msgstr "方式"
+
+msgid "Mixed (TCP TPROXY, UDP TUN)"
+msgstr "混合（TCP 走 TPROXY，UDP 走 TUN）"
 
 msgid "Mixed port"
 msgstr "混合端口"
@@ -888,6 +897,24 @@ msgstr "TPROXY 标记"
 msgid "TPROXY port"
 msgstr "TPROXY 端口"
 
+msgid "TPROXY: the kernel hands connections to the core, lightest on the CPU. TUN: traffic is routed through the core's virtual network card, for kernels without TPROXY or when UDP does not work well over TPROXY. Mixed: TCP by TPROXY, UDP by TUN."
+msgstr "TPROXY：由系统内核把连接交给内核程序，最省 CPU。TUN：流量经内核程序的虚拟网卡路由，适合不支持 TPROXY 的系统，或 UDP 走 TPROXY 效果不好的情况。混合：TCP 走 TPROXY，UDP 走 TUN。"
+
+msgid "TUN device"
+msgstr "TUN 网卡"
+
+msgid "TUN mark"
+msgstr "TUN 标记"
+
+msgid "TUN module"
+msgstr "TUN 模块"
+
+msgid "TUN needs the kernel module kmod-tun (about 64 KB), which is not installed."
+msgstr "TUN 需要内核模块 kmod-tun（约 64 KB），当前未安装。"
+
+msgid "TUN route table"
+msgstr "TUN 路由表"
+
 msgid "Take every setting from the template, keeping only proxies and proxy-providers from the subscription. Ports, DNS and the controller are always set by this plugin."
 msgstr "除 proxies 和 proxy-providers 取自订阅外，其余设置都用模版的。端口、DNS 和控制接口始终由本插件设置。"
 
@@ -1053,8 +1080,14 @@ msgstr "ipinfo Token"
 msgid "just now"
 msgstr "刚刚"
 
-msgid "nftables TPROXY for LAN traffic, and dnsmasq forwards queries to the core."
-msgstr "用 nftables TPROXY 接管局域网流量，dnsmasq 把查询转发给内核。"
+msgid "kmod-tun is installed."
+msgstr "kmod-tun 已安装。"
+
+msgid "kmod-tun is installed. Save & Apply to use TUN."
+msgstr "kmod-tun 已安装。保存并应用后即可使用 TUN。"
+
+msgid "nftables sends LAN traffic to the core, and dnsmasq forwards queries to the core."
+msgstr "用 nftables 把局域网流量交给内核，dnsmasq 把 DNS 查询转发给内核。"
 
 msgid "no template"
 msgstr "不使用模版"

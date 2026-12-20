@@ -50,7 +50,10 @@ return view.extend({
 					info && info.userinfo ? ' · ' + cc.userinfo(info.userinfo) : '')
 				: E('a', { 'href': L.url('admin/services/clash-caesar/profiles') }, _('Add a subscription'))),
 			this.row(_('Transparent proxy'), st.running
-				? '%s: %s · dnsmasq: %s'.format(_('Firewall'), st.firewall ? _('on') : _('off'), st.dnsmasq ? _('on') : _('off'))
+				? '%s · %s: %s · dnsmasq: %s%s'.format(
+					{ tun: 'TUN', mixed: _('Mixed (TCP TPROXY, UDP TUN)') }[st.method] || 'TPROXY',
+					_('Firewall'), st.firewall ? _('on') : _('off'), st.dnsmasq ? _('on') : _('off'),
+					st.method === 'tun' || st.method === 'mixed' ? ' · %s: %s'.format(_('TUN device'), st.tun ? _('on') : _('off')) : '')
 				: '-'),
 			this.row(_('Plugin'), 'Clash Caesar %s · %s'.format(st.version, st.arch))
 		];

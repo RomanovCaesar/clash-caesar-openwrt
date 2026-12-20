@@ -472,6 +472,9 @@ msgstr ""
 msgid "Install it on the Settings page"
 msgstr ""
 
+msgid "Install kmod-tun"
+msgstr ""
+
 msgid "Installed. Reload the page to see the new version."
 msgstr ""
 
@@ -536,6 +539,12 @@ msgid "Memory"
 msgstr ""
 
 msgid "Memory limit (MiB)"
+msgstr ""
+
+msgid "Method"
+msgstr ""
+
+msgid "Mixed (TCP TPROXY, UDP TUN)"
 msgstr ""
 
 msgid "Mixed port"
@@ -886,6 +895,24 @@ msgstr ""
 msgid "TPROXY port"
 msgstr ""
 
+msgid "TPROXY: the kernel hands connections to the core, lightest on the CPU. TUN: traffic is routed through the core's virtual network card, for kernels without TPROXY or when UDP does not work well over TPROXY. Mixed: TCP by TPROXY, UDP by TUN."
+msgstr ""
+
+msgid "TUN device"
+msgstr ""
+
+msgid "TUN mark"
+msgstr ""
+
+msgid "TUN module"
+msgstr ""
+
+msgid "TUN needs the kernel module kmod-tun (about 64 KB), which is not installed."
+msgstr ""
+
+msgid "TUN route table"
+msgstr ""
+
 msgid "Take every setting from the template, keeping only proxies and proxy-providers from the subscription. Ports, DNS and the controller are always set by this plugin."
 msgstr ""
 
@@ -1051,7 +1078,13 @@ msgstr ""
 msgid "just now"
 msgstr ""
 
-msgid "nftables TPROXY for LAN traffic, and dnsmasq forwards queries to the core."
+msgid "kmod-tun is installed."
+msgstr ""
+
+msgid "kmod-tun is installed. Save & Apply to use TUN."
+msgstr ""
+
+msgid "nftables sends LAN traffic to the core, and dnsmasq forwards queries to the core."
 msgstr ""
 
 msgid "no template"

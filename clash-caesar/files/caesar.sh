@@ -12,6 +12,8 @@ RUN=/var/run/clash-caesar
 SELF=$SHARE/caesar.sh
 VERSION=$(cat "$SHARE/version" 2>/dev/null || echo dev)
 NFT_TABLE=clash_caesar
+# Fixed name: the fw4 include (/usr/share/nftables.d/chain-pre/forward) lets LAN traffic into it.
+TUN_DEV=caesar-tun
 DNSMASQ_FILE=clash-caesar.conf
 
 # Top-level keys the plugin always owns: the profile's own values are dropped.
@@ -68,6 +70,19 @@ load() {
 	config_get FWMARK proxy fwmark 0x162
 	config_get TABLE proxy route_table 162
 	config_get ROUTING_MARK proxy routing_mark 0x163
+	config_get METHOD proxy method tproxy
+	config_get TUN_MARK proxy tun_fwmark 0x164
+	config_get TUN_TABLE proxy tun_table 164
+	# What the transparent proxy needs: TPROXY for TCP (tproxy, mixed) and/or the TUN device.
+	TP_ON=0
+	TUN_ON=0
+	if [ "$TRANSPARENT" = 1 ]; then
+		case "$METHOD" in
+			tun) TUN_ON=1 ;;
+			mixed) TP_ON=1; [ "$UDP" = 1 ] && TUN_ON=1 ;;
+			*) METHOD=tproxy; TP_ON=1 ;;
+		esac
+	fi
 	config_get DNS_MODE dns mode fake-ip
 	config_get FAKE_RANGE dns fake_ip_range 198.18.0.1/16
 	config_get_bool RESPECT dns respect_rules 0
@@ -152,7 +167,7 @@ overrides() {
 	[ "$IPV6" = 1 ] && v6=true
 	echo "# ---- managed by Clash Caesar for OpenWrt ----"
 	echo "mixed-port: $MIXED_PORT"
-	[ "$TRANSPARENT" = 1 ] && echo "tproxy-port: $TPROXY_PORT"
+	[ "$TP_ON" = 1 ] && echo "tproxy-port: $TPROXY_PORT"
 	echo "allow-lan: true"
 	echo "bind-address: '*'"
 	echo "mode: $MODE"
@@ -165,6 +180,17 @@ overrides() {
 	echo "    - '*'"
 	echo "  allow-private-network: true"
 	echo "routing-mark: $((ROUTING_MARK))"
+	if [ "$TUN_ON" = 1 ]; then
+		# The plugin routes marked traffic into the device itself (route_up), so the core's
+		# auto-route stays off; routing-mark keeps the core's own traffic out of it.
+		# DNS is not hijacked here: dnsmasq already hands LAN queries to the core.
+		echo "tun:"
+		echo "  enable: true"
+		echo "  device: $TUN_DEV"
+		echo "  auto-route: false"
+		echo "  auto-detect-interface: false"
+		echo "  dns-hijack: []"
+	fi
 	echo "find-process-mode: off"
 	echo "profile:"
 	echo "  store-selected: true"
@@ -234,6 +260,7 @@ generate() {
 	[ -n "$PROFILE" ] || die "No active profile: add one on the Profiles page"
 	src=$ETC/profiles/$PROFILE.yaml
 	[ -s "$src" ] || die "The active profile has not been downloaded yet"
+	[ "$TUN_ON" = 0 ] || tun_ready || die "TUN needs the kmod-tun package: install it on the Settings page"
 	tpl=$(template_file "$PROFILE")
 	[ -z "$tpl" ] || [ -s "$tpl" ] || die "Template file missing: $tpl (update the template)"
 	[ "$SNIFFER" = 1 ] && managed="$managed,sniffer"
@@ -263,7 +290,7 @@ generate() {
 	mv "$tmp" "$out"
 }
 
-# ---- firewall (nftables TPROXY) ----
+# ---- firewall (nftables: TPROXY and/or a TUN device) ----
 
 # nft element list from a UCI list: elems <section> <option> <filter: v4|v6|mac>
 ELEMS=
@@ -293,28 +320,74 @@ fake_net() {
 	echo "$NETWORK/$PREFIX"
 }
 
+# TPROXY: marked packets are delivered locally (the core's tproxy socket picks them up).
+# TUN: marked packets are routed out of the core's TUN device.
 route_up() {
-	ip rule del fwmark "$FWMARK" lookup "$TABLE" 2>/dev/null
-	ip rule add fwmark "$FWMARK" lookup "$TABLE"
-	ip route replace local default dev lo table "$TABLE"
-	if [ "$IPV6" = 1 ]; then
-		ip -6 rule del fwmark "$FWMARK" lookup "$TABLE" 2>/dev/null
-		ip -6 rule add fwmark "$FWMARK" lookup "$TABLE"
-		ip -6 route replace local default dev lo table "$TABLE"
+	if [ "$TP_ON" = 1 ]; then
+		ip rule del fwmark "$FWMARK" lookup "$TABLE" 2>/dev/null
+		ip rule add fwmark "$FWMARK" lookup "$TABLE"
+		ip route replace local default dev lo table "$TABLE"
+		if [ "$IPV6" = 1 ]; then
+			ip -6 rule del fwmark "$FWMARK" lookup "$TABLE" 2>/dev/null
+			ip -6 rule add fwmark "$FWMARK" lookup "$TABLE"
+			ip -6 route replace local default dev lo table "$TABLE"
+		fi
 	fi
+	if [ "$TUN_ON" = 1 ]; then
+		[ -d "/sys/class/net/$TUN_DEV" ] || { log "TUN device $TUN_DEV is missing"; return 1; }
+		# Replies come back on the device from addresses routed elsewhere.
+		echo 0 > "/proc/sys/net/ipv4/conf/$TUN_DEV/rp_filter" 2>/dev/null
+		ip rule del fwmark "$TUN_MARK" lookup "$TUN_TABLE" 2>/dev/null
+		ip rule add fwmark "$TUN_MARK" lookup "$TUN_TABLE"
+		ip route replace default dev "$TUN_DEV" table "$TUN_TABLE"
+		if [ "$IPV6" = 1 ]; then
+			ip -6 rule del fwmark "$TUN_MARK" lookup "$TUN_TABLE" 2>/dev/null
+			ip -6 rule add fwmark "$TUN_MARK" lookup "$TUN_TABLE"
+			ip -6 route replace default dev "$TUN_DEV" table "$TUN_TABLE"
+		fi
+	fi
+	return 0
 }
 
 route_down() {
-	while ip rule del fwmark "$FWMARK" lookup "$TABLE" 2>/dev/null; do :; done
-	ip route flush table "$TABLE" 2>/dev/null
-	while ip -6 rule del fwmark "$FWMARK" lookup "$TABLE" 2>/dev/null; do :; done
-	ip -6 route flush table "$TABLE" 2>/dev/null
+	local m t
+	for m in "$FWMARK:$TABLE" "$TUN_MARK:$TUN_TABLE"; do
+		t=${m#*:}
+		m=${m%%:*}
+		while ip rule del fwmark "$m" lookup "$t" 2>/dev/null; do :; done
+		ip route flush table "$t" 2>/dev/null
+		while ip -6 rule del fwmark "$m" lookup "$t" 2>/dev/null; do :; done
+		ip -6 route flush table "$t" 2>/dev/null
+	done
+}
+
+# The verdicts for traffic that goes to the core, per method: proxy_verdicts <prerouting|output> [match]
+proxy_verdicts() {
+	local m=${2:+$2 }
+	if [ "$1" = prerouting ]; then
+		[ "$TP_ON" = 1 ] && echo "		${m}meta l4proto tcp tproxy to :$TPROXY_PORT meta mark set $FWMARK accept"
+		if [ "$METHOD" = tproxy ]; then
+			[ "$UDP" = 1 ] && echo "		${m}meta l4proto udp tproxy to :$TPROXY_PORT meta mark set $FWMARK accept"
+		elif [ "$TUN_ON" = 1 ]; then
+			[ "$TP_ON" = 1 ] || echo "		${m}meta l4proto tcp meta mark set $TUN_MARK accept"
+			[ "$UDP" = 1 ] && echo "		${m}meta l4proto udp meta mark set $TUN_MARK accept"
+		fi
+	else
+		# Output: a changed mark reroutes the packet (to lo for TPROXY, to the device for TUN).
+		[ "$TP_ON" = 1 ] && echo "		${m}meta l4proto tcp meta mark set $FWMARK"
+		if [ "$METHOD" = tproxy ]; then
+			[ "$UDP" = 1 ] && echo "		${m}meta l4proto udp meta mark set $FWMARK"
+		elif [ "$TUN_ON" = 1 ]; then
+			[ "$TP_ON" = 1 ] || echo "		${m}meta l4proto tcp meta mark set $TUN_MARK"
+			[ "$UDP" = 1 ] && echo "		${m}meta l4proto udp meta mark set $TUN_MARK"
+		fi
+	fi
+	return 0
 }
 
 fw_rules() {
-	local lan l4=tcp skip6
+	local lan skip6
 	lan=$(lan_ifaces)
-	[ "$UDP" = 1 ] && l4='{ tcp, udp }'
 	[ "$IPV6" = 1 ] || skip6='meta nfproto ipv6 return'
 	cat <<EOF
 table inet $NFT_TABLE
@@ -334,6 +407,7 @@ table inet $NFT_TABLE {
 
 	chain prerouting {
 		type filter hook prerouting priority mangle; policy accept;
+		iifname "$TUN_DEV" return
 		iifname "lo" meta mark $FWMARK goto proxy
 $([ "$DNS_MODE" = fake-ip ] && printf "\t\tip daddr %s goto proxy\n" "$(fake_net)")
 		iifname { $lan } goto lan
@@ -351,8 +425,7 @@ $([ "$DNS_MODE" = fake-ip ] && printf "\t\tip daddr %s goto proxy\n" "$(fake_net
 		$skip6
 		ip daddr @local4 return
 		ip6 daddr @local6 return
-		meta l4proto tcp tproxy to :$TPROXY_PORT meta mark set $FWMARK accept
-		$([ "$UDP" = 1 ] && echo "meta l4proto udp tproxy to :$TPROXY_PORT meta mark set $FWMARK accept")
+$(proxy_verdicts prerouting)
 	}
 	chain output {
 		type route hook output priority mangle; policy accept;
@@ -364,11 +437,11 @@ EOF
 		$skip6
 		ip daddr @local4 return
 		ip6 daddr @local6 return
-		meta l4proto $l4 meta mark set $FWMARK
 EOF
+		proxy_verdicts output
 	elif [ "$DNS_MODE" = fake-ip ]; then
 		# The router resolves through dnsmasq too, so its own fake-ip traffic must reach the core.
-		echo "		ip daddr $(fake_net) meta l4proto $l4 meta mark set $FWMARK"
+		proxy_verdicts output "ip daddr $(fake_net)"
 	fi
 	echo "	}"
 	if [ "$HIJACK" = 1 ]; then
@@ -387,7 +460,40 @@ fw_start() {
 	mkdir -p "$RUN"
 	fw_rules > "$RUN/fw.nft"
 	nft -f "$RUN/fw.nft" || { log "Failed to load nftables rules ($RUN/fw.nft)"; return 1; }
+	[ "$TUN_ON" = 1 ] && fw4_allow_tun
 	route_up
+}
+
+# fw4 drops forwarding to interfaces outside its zones. The package's include file adds the
+# accept rules whenever fw4 loads; until fw4 is next reloaded after install, add them here.
+fw4_allow_tun() {
+	nft list chain inet fw4 forward >/dev/null 2>&1 || return 0
+	nft list chain inet fw4 forward | grep -q "oifname \"$TUN_DEV\"" && return 0
+	nft insert rule inet fw4 forward iifname "$TUN_DEV" accept
+	nft insert rule inet fw4 forward oifname "$TUN_DEV" accept
+}
+
+# TUN needs /dev/net/tun (package kmod-tun).
+tun_ready() {
+	[ -c /dev/net/tun ] && return 0
+	modprobe tun 2>/dev/null || insmod tun 2>/dev/null
+	[ -c /dev/net/tun ] && return 0
+	grep -q '^tun ' /proc/modules 2>/dev/null || return 1
+	mkdir -p /dev/net && mknod /dev/net/tun c 10 200 2>/dev/null
+	[ -c /dev/net/tun ]
+}
+
+install_tun() {
+	tun_ready && { echo "kmod-tun is already installed"; return 0; }
+	if command -v apk >/dev/null 2>&1; then
+		apk add kmod-tun || { apk update && apk add kmod-tun; } || die "Installing kmod-tun failed"
+	elif command -v opkg >/dev/null 2>&1; then
+		opkg install kmod-tun || { opkg update && opkg install kmod-tun; } || die "Installing kmod-tun failed"
+	else
+		die "No package manager found: install kmod-tun yourself"
+	fi
+	tun_ready || die "kmod-tun is installed but /dev/net/tun is missing: reboot the router"
+	log "kmod-tun installed"
 }
 
 fw_stop() {
@@ -451,7 +557,8 @@ post_start() {
 		fi
 		pid=$(core_pid)
 		[ -n "$pid" ] || { sleep 1; i=$((i + 1)); continue; }
-		if listening tcp "$CTL_PORT" && { [ "$TRANSPARENT" = 0 ] || { listening tcp "$TPROXY_PORT" && listening udp "$DNS_PORT"; }; }; then
+		if listening tcp "$CTL_PORT" && { [ "$TRANSPARENT" = 0 ] || { { [ "$TP_ON" = 0 ] || listening tcp "$TPROXY_PORT"; } &&
+			{ [ "$TUN_ON" = 0 ] || [ -d "/sys/class/net/$TUN_DEV" ]; } && listening udp "$DNS_PORT"; }; }; then
 			fw_start && dns_start
 			cron_set 1
 			log "Core is up (pid $pid)"
@@ -597,7 +704,7 @@ launch() {
 	# so a restart by hand does not count.
 	[ -f "$RUN/launch.at" ] && [ $(($(date +%s) - $(cat "$RUN/launch.at"))) -lt 60 ] && crashed=1
 	# post_start does not count download time against its port timeout.
-	echo $ > "$RUN/geo.busy"
+	echo $$ > "$RUN/geo.busy"
 	if ! geo_ensure "$crashed" 2>/dev/null; then
 		rm -f "$RUN/geo.busy"
 		# Without it the core would run its empty fallback profile. Quit; procd retries,
@@ -973,6 +1080,9 @@ status() {
 	json_add_string asset "$(asset_label)"
 	json_add_boolean firewall "$(nft list table inet "$NFT_TABLE" >/dev/null 2>&1 && echo 1 || echo 0)"
 	json_add_boolean dnsmasq "$(ls /tmp/dnsmasq*.d/$DNSMASQ_FILE >/dev/null 2>&1 && echo 1 || echo 0)"
+	json_add_string method "$METHOD"
+	json_add_boolean tun "$([ -d "/sys/class/net/$TUN_DEV" ] && echo 1 || echo 0)"
+	json_add_boolean tun_ready "$({ [ -c /dev/net/tun ] || grep -q '^tun ' /proc/modules 2>/dev/null; } && echo 1 || echo 0)"
 	json_add_object profiles
 	config_foreach _file_info profile "$ETC/profiles"
 	json_close_object
@@ -1089,9 +1199,10 @@ main() {
 		probe_force) probe_bg 0 1 ;;
 		_probe_worker) _probe_worker "$1" "$2" ;;
 		traffic_clear) traffic_clear ;;
+		install_tun) install_tun ;;
 		_traffic_worker) _traffic_worker ;;
 		*)
-			echo "Usage: $0 {status|check|generate|update_profile <sid>|import_profile <sid>|save_profile <sid>|fetch_template <url>|save_template <sid|new> [name] [url]|core_latest|core_update [tag]|geo_update|probe|probe_force|traffic_clear|set_mode <mode>|service <start|stop|restart>|log [n]}" >&2
+			echo "Usage: $0 {status|check|generate|update_profile <sid>|import_profile <sid>|save_profile <sid>|fetch_template <url>|save_template <sid|new> [name] [url]|core_latest|core_update [tag]|geo_update|probe|probe_force|traffic_clear|install_tun|set_mode <mode>|service <start|stop|restart>|log [n]}" >&2
 			exit 1 ;;
 	esac
 }

@@ -2,7 +2,7 @@ include $(TOPDIR)/rules.mk
 
 PKG_NAME:=clash-caesar
 PKG_VERSION:=0.2.1
-PKG_RELEASE:=1
+PKG_RELEASE:=2
 
 PKG_MAINTAINER:=RomanovCaesar
 PKG_LICENSE:=GPL-3.0-or-later
@@ -37,6 +37,8 @@ define Package/clash-caesar/install
 	$(INSTALL_BIN) ./files/clash-caesar.init $(1)/etc/init.d/clash-caesar
 	$(INSTALL_BIN) ./files/clash-caesar.uci-defaults $(1)/etc/uci-defaults/99-clash-caesar
 	$(INSTALL_DATA) ./files/clash-caesar.hotplug $(1)/etc/hotplug.d/iface/80-clash-caesar
+	$(INSTALL_DIR) $(1)/usr/share/nftables.d/chain-pre/forward
+	$(INSTALL_DATA) ./files/clash-caesar.fw4.nft $(1)/usr/share/nftables.d/chain-pre/forward/30-clash-caesar.nft
 	$(INSTALL_DIR) $(1)/usr/share/clash-caesar/templates
 	$(INSTALL_BIN) ./files/caesar.sh $(1)/usr/share/clash-caesar/caesar.sh
 	$(INSTALL_DATA) ./files/yaml.awk $(1)/usr/share/clash-caesar/yaml.awk

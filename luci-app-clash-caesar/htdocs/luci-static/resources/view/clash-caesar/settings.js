@@ -68,6 +68,24 @@ return view.extend({
 		]);
 	},
 
+	tunWidget(st) {
+		const out = E('div', { 'style': 'margin-top:.5em;white-space:pre-wrap' });
+		if (st.tun_ready)
+			return E('div', {}, _('kmod-tun is installed.'));
+		const install = E('button', { 'class': 'cbi-button cbi-button-action' }, _('Install kmod-tun'));
+		install.addEventListener('click', ui.createHandlerFn(this, () => {
+			out.textContent = _('Installing…');
+			return cc.job('tun', ['install_tun'], (log) => { out.textContent = log; })
+				.then(() => { out.textContent = _('kmod-tun is installed. Save & Apply to use TUN.'); },
+					(e) => { out.textContent = e.message; });
+		}));
+		return E('div', {}, [
+			E('div', {}, _('TUN needs the kernel module kmod-tun (about 64 KB), which is not installed.')),
+			E('div', { 'style': 'margin-top:.5em' }, [install]),
+			out
+		]);
+	},
+
 	render(data) {
 		const st = data[1] || {};
 		const m = new form.Map('clash-caesar', _('Settings'));
@@ -149,7 +167,18 @@ return view.extend({
 		s = m.section(form.NamedSection, 'proxy', 'proxy', _('Transparent proxy'));
 		s.tab('basic', _('Basic'));
 		s.tab('advanced', _('Advanced'));
-		s.taboption('basic', form.Flag, 'transparent', _('Enable'), _('nftables TPROXY for LAN traffic, and dnsmasq forwards queries to the core.'));
+		s.taboption('basic', form.Flag, 'transparent', _('Enable'), _('nftables sends LAN traffic to the core, and dnsmasq forwards queries to the core.'));
+		o = s.taboption('basic', form.ListValue, 'method', _('Method'),
+			_('TPROXY: the kernel hands connections to the core, lightest on the CPU. TUN: traffic is routed through the core\'s virtual network card, for kernels without TPROXY or when UDP does not work well over TPROXY. Mixed: TCP by TPROXY, UDP by TUN.'));
+		o.value('tproxy', 'TPROXY');
+		o.value('tun', 'TUN');
+		o.value('mixed', _('Mixed (TCP TPROXY, UDP TUN)'));
+		o.default = 'tproxy';
+		o = s.taboption('basic', form.DummyValue, '_tun', _('TUN module'));
+		o.depends('method', 'tun');
+		o.depends('method', 'mixed');
+		o.cfgvalue = () => '';
+		o.renderWidget = () => this.tunWidget(st);
 		s.taboption('basic', form.Flag, 'udp', _('Proxy UDP'));
 		s.taboption('basic', form.Flag, 'router_proxy', _('Proxy the router itself'));
 		s.taboption('basic', form.Flag, 'dns_hijack', _('Hijack LAN DNS'), _('Redirect DNS sent to other servers back to dnsmasq.'));
@@ -162,6 +191,15 @@ return view.extend({
 		s.taboption('advanced', form.Value, 'fwmark', _('TPROXY mark')).placeholder = '0x162';
 		s.taboption('advanced', form.Value, 'route_table', _('Route table')).datatype = 'uinteger';
 		s.taboption('advanced', form.Value, 'routing_mark', _('Core outbound mark')).placeholder = '0x163';
+		o = s.taboption('advanced', form.Value, 'tun_fwmark', _('TUN mark'));
+		o.placeholder = '0x164';
+		o.depends('method', 'tun');
+		o.depends('method', 'mixed');
+		o = s.taboption('advanced', form.Value, 'tun_table', _('TUN route table'));
+		o.datatype = 'uinteger';
+		o.placeholder = '164';
+		o.depends('method', 'tun');
+		o.depends('method', 'mixed');
 
 		s = m.section(form.NamedSection, 'dns', 'dns', _('DNS'));
 		o = s.option(form.ListValue, 'mode', _('Mode'));

@@ -1,0 +1,5 @@
+# Clash Caesar TUN mode: fw4 drops forwarding to interfaces outside its zones, so let
+# traffic the plugin routes into the core's TUN device (and the core's replies) through.
+# The device only exists while the core runs in TUN or mixed mode.
+iifname "caesar-tun" accept comment "!clash-caesar: TUN"
+oifname "caesar-tun" accept comment "!clash-caesar: TUN"

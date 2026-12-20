@@ -4,12 +4,12 @@
 
 | 包 | 内容 |
 |---|---|
-| `clash-caesar` | procd 服务、配置生成（`caesar.sh` + `yaml.awk`）、节点出口探测（`probe.uc`）、历史流量统计（`traffic.uc`）、nftables TPROXY、dnsmasq 转发、订阅/模版/内核下载、内置 cn/ru/ir 模版 |
+| `clash-caesar` | procd 服务、配置生成（`caesar.sh` + `yaml.awk`）、节点出口探测（`probe.uc`）、历史流量统计（`traffic.uc`）、nftables 透明代理（TPROXY / TUN / 混合）、dnsmasq 转发、订阅/模版/内核下载、内置 cn/ru/ir 模版 |
 | `luci-app-clash-caesar` | Material Design 3 风格 LuCI 页面（浅色/深色切换、按钮波纹反馈）：概览、代理组（世界地图与国旗分组）、连接、规则、流量统计、订阅（含在线编辑）、外部资源、设置（含域名嗅探细项）、日志（实时流与系统日志），含简体中文翻译 |
 
 ## 要求
 
-- OpenWrt 23.05 及以上（firewall4 / nftables、客户端渲染的 LuCI）。依赖：`firewall4 kmod-nft-tproxy ip-tiny ca-bundle uclient-fetch jsonfilter ucode ucode-mod-fs ucode-mod-uclient ucode-mod-uloop`。装了 `curl` 时会改用 curl 下载订阅，以便读取 `Subscription-Userinfo`（流量/到期）。
+- OpenWrt 23.05 及以上（firewall4 / nftables、客户端渲染的 LuCI）。依赖：`firewall4 kmod-nft-tproxy ip-tiny ca-bundle uclient-fetch jsonfilter ucode ucode-mod-fs ucode-mod-uclient ucode-mod-uloop`。装了 `curl` 时会改用 curl 下载订阅，以便读取 `Subscription-Userinfo`（流量/到期）。TUN 和混合模式另需 `kmod-tun`（约 64 KB），不作为依赖；选了 TUN 但没装时，设置页会提示并可一键安装（apk / opkg 均可）。
 - 内核：插件从 GitHub Release 下载 `concord-*-linux-<arm64|x86_64>-musl`，用同名 `.sha256` 校验后安装，默认仓库 `mocchen/concord`（设置 → 内核里可改）。路由器连不上 GitHub 时，可以在「设置 → 内核」上传内核文件，或填一个下载代理（需要 curl）。**目前只有 aarch64 和 x86_64 有 musl 版**，mipsel / armv7 路由器需要自己交叉编译后把路径填进「内核路径」。
 - Geo 数据（GeoSite / GeoIP / ASN，来自 MetaCubeX/meta-rules-dat）：内核启动前由插件按配置所需补齐，先试 GitHub，失败依次换 jsDelivr 的 cdn、fastly、testingcf 节点；每次最多 120 秒，并用发布方的 `.sha256sum` 校验。默认每 7 天更新一次，设置 → 内核里可改间隔或手动更新。
 - 空间：内核约 30–36 MB，Geo 数据约 13 MB。闪存小的机器把「内核路径」和「数据目录」放到 U 盘。
@@ -80,6 +80,11 @@ make package/clash-caesar/compile package/luci-app-clash-caesar/compile V=s
 **透明代理**（Concord 不处理 `iptables`/`auto-redirect`，由插件负责）
 
 - 独立的 `table inet clash_caesar`，不碰 fw4 的表：LAN 接口进来的 TCP/UDP（排除私有/保留地址、发往路由器本机的、回包方向、绕过名单）`tproxy` 到 7894 并打 `0x162` 标记，`ip rule fwmark 0x162 → table 162 → local default dev lo`。内核自己的出站带 `routing-mark 0x163`，不会回环。
+- 透明代理方式（设置 → 透明代理 → 方式）：
+  - **TPROXY**（默认）：如上，最省 CPU。
+  - **TUN**：Concord 建一块虚拟网卡 `caesar-tun`（地址取 fake-ip 网段的头一个 /30，即 `198.18.0.1/30`），内核的 `auto-route` 关闭，由插件路由：上面同一套筛选规则改为打 `0x164` 标记，`ip rule fwmark 0x164 → table 164 → default dev caesar-tun`。绕过名单、代理路由器自身、fake-ip 这些设置在 TUN 下照常生效；内核出站仍靠 `routing-mark 0x163` 避免回环。TUN 的 `dns-hijack` 留空，DNS 仍由 dnsmasq 交给内核。
+  - **混合**：TCP 走 TPROXY，UDP 走 TUN（关掉「代理 UDP」时等同 TPROXY）。
+  - fw4 默认丢弃转发到不属于任何区域的网卡，所以包里带一个 fw4 自动加载的 `/usr/share/nftables.d/chain-pre/forward/30-clash-caesar.nft`，只放行进出 `caesar-tun` 的转发；网卡只在 TUN/混合模式运行时存在。装完插件后 fw4 还没重载过时，插件启动时会把这两条规则临时插进 fw4。
 - `tproxy` 写在打标记之前：内核没监听时这条规则不生效，连接按原路由直连，不会被吞掉。但 dnsmasq 仍转发给内核，所以内核挂掉时 DNS 会失败，停止服务即恢复。
 - 路由器自身：默认只把发往 fake-ip 网段的连接送进内核（路由器也经 dnsmasq 拿到 fake-ip）；勾选「代理路由器自身」后全部代理。
 - DNS：在 dnsmasq 的 conf-dir 放一个 `no-resolv` + `server=127.0.0.1#7874`，停止时删除，不改 `/etc/config/dhcp`。可选把局域网发往其它 DNS 的查询重定向回 dnsmasq。

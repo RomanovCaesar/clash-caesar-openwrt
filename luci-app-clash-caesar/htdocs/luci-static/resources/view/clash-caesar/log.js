@@ -10,9 +10,9 @@ return view.extend({
 
 	render(text) {
 		const box = E('textarea', {
+			'class': 'cbi-input-textarea cc-log-area',
 			'readonly': '',
-			'wrap': 'off',
-			'style': 'width:100%;height:36em;font-family:monospace;font-size:12px'
+			'wrap': 'off'
 		}, text || _('No log entries yet.'));
 		poll.add(() => cc.exec(['log', '300']).then((t) => {
 			const atEnd = box.scrollTop + box.clientHeight >= box.scrollHeight - 4;
@@ -21,7 +21,10 @@ return view.extend({
 				box.scrollTop = box.scrollHeight;
 		}).catch(() => {}), 5);
 		window.setTimeout(() => { box.scrollTop = box.scrollHeight; }, 0);
-		return E('div', {}, [cc.heading(_('Log')), box]);
+		return E('div', {}, [
+			cc.heading(_('Log')),
+			E('div', { 'class': 'cbi-section' }, [box])
+		]);
 	},
 
 	handleSaveApply: null,

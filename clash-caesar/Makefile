@@ -1,7 +1,7 @@
 include $(TOPDIR)/rules.mk
 
 PKG_NAME:=clash-caesar
-PKG_VERSION:=0.1.0
+PKG_VERSION:=0.2.0
 PKG_RELEASE:=1
 
 PKG_MAINTAINER:=RomanovCaesar
@@ -15,7 +15,7 @@ define Package/clash-caesar
   TITLE:=Clash Caesar - controller for the Concord proxy core
   URL:=https://github.com/RomanovCaesar
   PKGARCH:=all
-  DEPENDS:=+firewall4 +kmod-nft-tproxy +ip-tiny +ca-bundle +uclient-fetch +jsonfilter
+  DEPENDS:=+firewall4 +kmod-nft-tproxy +ip-tiny +ca-bundle +uclient-fetch +jsonfilter +ucode +ucode-mod-fs +ucode-mod-uclient +ucode-mod-uloop
 endef
 
 define Package/clash-caesar/description
@@ -40,6 +40,7 @@ define Package/clash-caesar/install
 	$(INSTALL_DIR) $(1)/usr/share/clash-caesar/templates
 	$(INSTALL_BIN) ./files/caesar.sh $(1)/usr/share/clash-caesar/caesar.sh
 	$(INSTALL_DATA) ./files/yaml.awk $(1)/usr/share/clash-caesar/yaml.awk
+	$(INSTALL_DATA) ./files/probe.uc $(1)/usr/share/clash-caesar/probe.uc
 	$(INSTALL_DATA) ./files/templates/*.yaml $(1)/usr/share/clash-caesar/templates/
 	echo "$(PKG_VERSION)" > $(1)/usr/share/clash-caesar/version
 endef

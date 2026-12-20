@@ -49,6 +49,8 @@ load() {
 	config_get_bool SNIFFER main sniffer 0
 	config_get DL_PROXY main download_proxy ''
 	config_get GEO_DAYS main geo_update 7
+	config_get_bool NODE_GEO main node_geo 1
+	config_get IPINFO_TOKEN main ipinfo_token ''
 	config_get_bool TRANSPARENT proxy transparent 1
 	config_get_bool UDP proxy udp 1
 	config_get_bool ROUTER_PROXY proxy router_proxy 0
@@ -183,8 +185,27 @@ overrides() {
 	fi
 }
 
+probe_ports() {
+	[ "$NODE_GEO" = 1 ] || { rm -f "$RUN/probe.ports"; return 0; }
+	if [ -s "$RUN/probe.ports" ] && [ -n "$(core_pid)" ]; then
+		cat "$RUN/probe.ports"
+		return 0
+	fi
+	local p=17890 out= n=0
+	while [ $n -lt 4 ] && [ $p -lt 28000 ]; do
+		if [ "$p" != "$MIXED_PORT" ] && [ "$p" != "$TPROXY_PORT" ] && [ "$p" != "$DNS_PORT" ] && [ "$p" != "$CTL_PORT" ] && ! listening tcp "$p"; then
+			out="${out:+$out }$p"
+			n=$((n + 1))
+		fi
+		p=$((p + 1))
+	done
+	[ $n -eq 4 ] || return 0
+	echo "$out" > "$RUN/probe.ports"
+	echo "$out"
+}
+
 generate() {
-	local src tpl managed=$MANAGED out=$RUN/config.yaml tmp=$RUN/config.yaml.tmp
+	local src tpl ports managed=$MANAGED out=$RUN/config.yaml tmp=$RUN/config.yaml.tmp raw=$RUN/config.yaml.raw
 	[ -n "$PROFILE" ] || die "No active profile: add one on the Profiles page"
 	src=$ETC/profiles/$PROFILE.yaml
 	[ -s "$src" ] || die "The active profile has not been downloaded yet"
@@ -194,6 +215,7 @@ generate() {
 	tidy_files
 	ensure_secret
 	mkdir -p "$RUN" && chmod 700 "$RUN"
+	ports=$(probe_ports)
 	{
 		if [ -z "$tpl" ]; then
 			yaml_awk -v op=strip -v list="$managed" "$src"
@@ -205,7 +227,13 @@ generate() {
 			yaml_awk -v op=pick -v list="$ROUTING" -v rename=1 "$tpl"
 		fi
 		overrides
-	} > "$tmp" || die "Failed to build the profile"
+	} > "$raw" || { rm -f "$raw"; die "Failed to build the profile"; }
+	if [ -n "$ports" ]; then
+		yaml_awk -v op=probes -v ports="$ports" "$raw" > "$tmp" || { rm -f "$raw" "$tmp"; die "Failed to build the profile"; }
+		rm -f "$raw"
+	else
+		mv "$raw" "$tmp"
+	fi
 	chmod 600 "$tmp"
 	mv "$tmp" "$out"
 }
@@ -402,6 +430,7 @@ post_start() {
 			fw_start && dns_start
 			cron_set 1
 			log "Core is up (pid $pid)"
+			probe_bg 3 0
 			rm -f "$RUN/post_start.pid"
 			return 0
 		fi
@@ -415,7 +444,8 @@ post_start() {
 
 pre_stop() {
 	[ -f "$RUN/post_start.pid" ] && kill "$(cat "$RUN/post_start.pid")" 2>/dev/null
-	rm -f "$RUN/post_start.pid" "$RUN/launch.at"
+	[ -f "$RUN/probe.pid" ] && kill "$(cat "$RUN/probe.pid")" 2>/dev/null
+	rm -f "$RUN/post_start.pid" "$RUN/launch.at" "$RUN/probe.pid" "$RUN/probe.ports" "$RUN/probe.again" "$RUN/probe.force" "$RUN/node-geo.json"
 	fw_stop
 	dns_stop
 	cron_set 0
@@ -438,7 +468,7 @@ cron_set() {
 # Settings that only take effect on a full restart: the process, its listeners, firewall and dnsmasq.
 restart_key() {
 	uci -q show clash-caesar.proxy
-	for o in enabled core_path home_dir memory_limit ipv6 mixed_port tproxy_port dns_port controller_port secret; do
+	for o in enabled core_path home_dir memory_limit ipv6 mixed_port tproxy_port dns_port controller_port secret node_geo; do
 		echo "$o=$(uci -q get clash-caesar.main.$o)"
 	done
 	echo "dns=$(uci -q get clash-caesar.dns.mode) $(uci -q get clash-caesar.dns.fake_ip_range)"
@@ -452,6 +482,43 @@ hup() {
 	geo_ensure 2>/dev/null || true
 	ubus call service signal '{"name":"clash-caesar","instance":"core","signal":1}' >/dev/null 2>&1
 	log "Profile reloaded"
+	probe_bg 3 0
+}
+
+probe_bg() {
+	[ "$NODE_GEO" = 1 ] || return 0
+	command -v ucode >/dev/null 2>&1 || return 0
+	"$SELF" _probe_worker "${1:-0}" "${2:-0}" < /dev/null > /dev/null 2>&1 &
+}
+
+_probe_worker() {
+	local delay=${1:-0} force=${2:-0}
+	[ "$delay" -gt 0 ] 2>/dev/null && sleep "$delay"
+	[ "$NODE_GEO" = 1 ] && [ -n "$(core_pid)" ] && [ -s "$RUN/probe.ports" ] || return 0
+	mkdir -p "$RUN" "$ETC"
+	if [ -f "$RUN/probe.pid" ] && kill -0 "$(cat "$RUN/probe.pid")" 2>/dev/null; then
+		if [ "$force" = 1 ]; then touch "$RUN/probe.force"; else touch "$RUN/probe.again"; fi
+		return 0
+	fi
+	echo $$ > "$RUN/probe.pid"
+	rm -f "$RUN/probe.force" "$RUN/probe.again"
+	while [ -n "$(core_pid)" ] && [ -s "$RUN/probe.ports" ]; do
+		ucode "$SHARE/probe.uc" "$CTL_PORT" "$SECRET" "$(cat "$RUN/probe.ports" 2>/dev/null)" "$force" "$IPINFO_TOKEN" 2>/dev/null || true
+		if [ -f "$RUN/probe.force" ]; then
+			rm -f "$RUN/probe.force" "$RUN/probe.again"
+			force=1
+			load
+			continue
+		fi
+		if [ -f "$RUN/probe.again" ]; then
+			rm -f "$RUN/probe.again"
+			force=0
+			load
+			continue
+		fi
+		break
+	done
+	rm -f "$RUN/probe.pid"
 }
 
 # procd runs this: fill in missing geodata, then become the core (same pid, so signals reach it).
@@ -713,6 +780,7 @@ _auto() {
 auto_update() {
 	config_foreach _auto profile
 	[ "${GEO_DAYS:-0}" -gt 0 ] 2>/dev/null && [ -n "$(core_pid)" ] && ( geo_update "$GEO_DAYS" ) > /dev/null 2>&1
+	[ -n "$(core_pid)" ] && probe_bg 0 0
 	return 0
 }
 
@@ -936,8 +1004,11 @@ main() {
 		post_start) post_start ;;
 		launch) launch ;;
 		geo_update) geo_update ;;
+		probe) probe_bg 0 0 ;;
+		probe_force) probe_bg 0 1 ;;
+		_probe_worker) _probe_worker "$1" "$2" ;;
 		*)
-			echo "Usage: $0 {status|check|generate|update_profile <sid>|import_profile <sid>|fetch_template <url>|save_template <sid|new> [name] [url]|core_latest|core_update [tag]|geo_update|set_mode <mode>|service <start|stop|restart>|log [n]}" >&2
+			echo "Usage: $0 {status|check|generate|update_profile <sid>|import_profile <sid>|fetch_template <url>|save_template <sid|new> [name] [url]|core_latest|core_update [tag]|geo_update|probe|probe_force|set_mode <mode>|service <start|stop|restart>|log [n]}" >&2
 			exit 1 ;;
 	esac
 }

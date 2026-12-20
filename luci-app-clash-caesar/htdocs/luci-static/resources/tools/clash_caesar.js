@@ -51,8 +51,21 @@ return baseclass.extend({
 		});
 	},
 
+	theme(wide) {
+		if (!document.getElementById('cc-md3-css')) {
+			document.head.appendChild(E('link', {
+				'id': 'cc-md3-css',
+				'rel': 'stylesheet',
+				'href': L.resource('clash-caesar/caesar.css')
+			}));
+		}
+		document.body.classList.add('cc-md3-page');
+		document.body.classList.toggle('cc-md3-wide', Boolean(wide));
+	},
+
 	// Page heading with the Clash Caesar logo in front.
-	heading(text) {
+	heading(text, wide) {
+		this.theme(wide);
 		return this.brand(E('h2', {}, text));
 	},
 
@@ -60,10 +73,10 @@ return baseclass.extend({
 		if (h && !h.querySelector('.cc-logo')) {
 			h.style.display = 'flex';
 			h.style.alignItems = 'center';
-			h.style.gap = '.4em';
+			h.style.gap = '.45em';
 			h.insertBefore(E('img', {
 				'class': 'cc-logo', 'src': L.resource('clash-caesar/logo.png'), 'alt': '',
-				'width': 32, 'height': 32, 'style': 'flex:none'
+				'width': 30, 'height': 30, 'style': 'flex:none;border-radius:7px'
 			}), h.firstChild);
 		}
 		return h;
@@ -71,6 +84,7 @@ return baseclass.extend({
 
 	// For form.Map pages, whose heading the Map renders.
 	branded(node) {
+		this.theme(false);
 		this.brand(node.querySelector('h2'));
 		return node;
 	},

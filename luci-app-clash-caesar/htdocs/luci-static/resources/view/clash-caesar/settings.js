@@ -76,6 +76,7 @@ return view.extend({
 		s.tab('basic', _('Basic'));
 		s.tab('ports', _('Ports'));
 		s.tab('core', _('Core'));
+		s.tab('geo', _('Location & privacy'));
 
 		let o = s.taboption('basic', form.Flag, 'enabled', _('Enable'));
 		o = s.taboption('basic', form.ListValue, 'mode', _('Mode'));
@@ -121,6 +122,17 @@ return view.extend({
 		o = s.taboption('core', form.Value, 'geo_update', _('Geodata update interval (days)'), _('0 turns automatic updates off.'));
 		o.datatype = 'uinteger';
 		o.placeholder = '7';
+
+		o = s.taboption('geo', form.Flag, 'node_geo', _('Look up node exit locations'),
+			_('Query ipinfo.io over HTTP through each node (and myip.ipip.net for mainland China provinces) to group nodes by country and mark them on the map. Selected nodes are never changed; results are cached for 24 hours.'));
+		o.default = '1';
+		o = s.taboption('geo', form.Flag, 'hide_exit_ip', _('Hide exit IP'),
+			_('Only show the first two parts of exit IPs, e.g. 68.77.*.*, which is safer for screenshots.'));
+		o.default = '1';
+		o = s.taboption('geo', form.Value, 'ipinfo_token', _('ipinfo token'),
+			_('Optional. Free token from ipinfo.io for a higher lookup quota when you have many nodes.'));
+		o.password = true;
+		o.placeholder = _('Optional');
 
 		s = m.section(form.NamedSection, 'proxy', 'proxy', _('Transparent proxy'));
 		s.tab('basic', _('Basic'));

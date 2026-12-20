@@ -14,5 +14,8 @@ for s in $(uci -q show clash-caesar | sed -n "s/^clash-caesar\.\([^.]*\)\.templa
 	[ "$s" = main ] || uci -q set "clash-caesar.$s.template=builtin"
 done
 
+[ -n "$(uci -q get clash-caesar.main.node_geo)" ] || uci -q set clash-caesar.main.node_geo='1'
+[ -n "$(uci -q get clash-caesar.main.hide_exit_ip)" ] || uci -q set clash-caesar.main.hide_exit_ip='1'
+
 uci -q commit clash-caesar
 exit 0

@@ -84,7 +84,7 @@ return view.extend({
 			info.textContent = tpl.statsText(r.stats);
 			save.disabled = false;
 		}, (e) => {
-			info.replaceChildren(E('span', { 'style': 'color:#c33' }, _('Import failed: %s').format(e.message)));
+			info.replaceChildren(E('span', { 'style': 'color:var(--cc-danger)' }, _('Import failed: %s').format(e.message)));
 		});
 	},
 

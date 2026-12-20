@@ -6,6 +6,7 @@
 'require tools.clash_caesar as cc';
 
 const MODES = [['rule', _('Rule')], ['global', _('Global')], ['direct', _('Direct')]];
+const PROBE_PREFIX = '__caesar_probe_';
 
 return view.extend({
 	load() {
@@ -32,8 +33,14 @@ return view.extend({
 		const info = p && st.profiles ? st.profiles[pid] : null;
 		return [
 			this.row(_('Status'), st.running
-				? E('b', { 'style': 'color:#2a2' }, _('Running (PID %d)').format(st.pid))
-				: E('b', { 'style': 'color:#c33' }, st.enabled ? _('Not running, see the log') : _('Stopped'))),
+				? E('span', { 'class': 'cc-status-badge is-up' }, [
+					E('span', { 'class': 'cc-status-dot' }),
+					_('Running (PID %d)').format(st.pid)
+				])
+				: E('span', { 'class': 'cc-status-badge is-down' }, [
+					E('span', { 'class': 'cc-status-dot' }),
+					st.enabled ? _('Not running, see the log') : _('Stopped')
+				])),
 			this.row(_('Concord core'), st.core_exists
 				? (st.core_version || _('installed (unknown version)')) + ' · ' + st.core_path
 				: E('span', {}, [_('Not installed. '), E('a', { 'href': L.url('admin/services/clash-caesar/settings') }, _('Install it on the Settings page'))])),
@@ -88,13 +95,21 @@ return view.extend({
 
 	markMode(mode) {
 		this.modeButtons.forEach((b) => {
-			b.classList.toggle('cbi-button-positive', b.dataset.mode === mode);
+			b.classList.toggle('is-active', b.dataset.mode === mode);
 		});
 	},
 
 	traffic() {
-		if (!this.st || !this.st.running)
+		if (!this.st || !this.st.running) {
+			if (this.metrics) {
+				this.metrics.up.textContent = '-';
+				this.metrics.down.textContent = '-';
+				this.metrics.total.textContent = '-';
+				this.metrics.conns.textContent = '-';
+			}
+			this.trafficNote.style.display = 'none';
 			return Promise.resolve();
+		}
 		return cc.api('GET', '/connections').then((c) => {
 			const now = Date.now(), last = this.last;
 			let up = 0, down = 0;
@@ -103,12 +118,20 @@ return view.extend({
 				down = Math.max(0, (c.downloadTotal - last.down) * 1000 / (now - last.t));
 			}
 			this.last = { t: now, up: c.uploadTotal, down: c.downloadTotal };
-			this.trafficEl.textContent = _('↑ %s/s · ↓ %s/s · total ↑ %s ↓ %s · %d connections').format(
-				cc.bytes(up), cc.bytes(down), cc.bytes(c.uploadTotal), cc.bytes(c.downloadTotal), (c.connections || []).length);
+			const conns = (c.connections || []).filter((item) => {
+				const inb = item && item.metadata && item.metadata.inboundName;
+				return String(inb || '').indexOf(PROBE_PREFIX) !== 0;
+			});
+			this.metrics.up.textContent = '↑ ' + cc.bytes(up) + '/s';
+			this.metrics.down.textContent = '↓ ' + cc.bytes(down) + '/s';
+			this.metrics.total.textContent = '↑ ' + cc.bytes(c.uploadTotal) + ' · ↓ ' + cc.bytes(c.downloadTotal);
+			this.metrics.conns.textContent = String(conns.length);
+			this.trafficNote.style.display = 'none';
 		}).catch((e) => {
-			this.trafficEl.textContent = cc.httpsBlocked()
+			this.trafficNote.textContent = cc.httpsBlocked()
 				? _('The controller is plain HTTP; open LuCI over HTTP to see live data.')
 				: _('Controller unreachable: %s').format(e.message);
+			this.trafficNote.style.display = '';
 		});
 	},
 
@@ -116,8 +139,20 @@ return view.extend({
 		const st = data[0];
 		this.st = st;
 		this.table = E('tbody', {}, this.statusRows(st));
-		this.trafficEl = E('span', {}, '-');
-		this.checkOut = E('pre', { 'style': 'display:none;white-space:pre-wrap;max-height:20em;overflow:auto' });
+		this.checkOut = E('pre', { 'class': 'cc-check-pre', 'style': 'display:none' });
+
+		this.metrics = {
+			up: E('div', { 'class': 'cc-metric-val' }, '-'),
+			down: E('div', { 'class': 'cc-metric-val' }, '-'),
+			total: E('div', { 'class': 'cc-metric-val' }, '-'),
+			conns: E('div', { 'class': 'cc-metric-val' }, '-')
+		};
+		this.trafficNote = E('div', { 'style': 'display:none;margin-top:10px;font-size:13px;color:var(--cc-fg-muted)' });
+
+		const metricBox = (label, valEl) => E('div', { 'class': 'cc-metric-box' }, [
+			E('div', { 'class': 'cc-metric-label' }, label),
+			valEl
+		]);
 
 		const btn = (label, cls, fn) => {
 			const b = E('button', { 'class': 'cbi-button ' + cls }, label);
@@ -127,15 +162,15 @@ return view.extend({
 
 		const mode = uci.get('clash-caesar', 'main', 'mode') || 'rule';
 		this.modeButtons = MODES.map(([m, label]) => {
-			const b = E('button', { 'class': 'cbi-button', 'data-mode': m }, label);
+			const b = E('button', { 'type': 'button', 'class': 'cc-segmented-btn', 'data-mode': m }, label);
 			b.addEventListener('click', ui.createHandlerFn(this, () => this.setMode(m)));
 			return b;
 		});
 		this.markMode(mode);
 
 		this.buttons = {
-			start: btn(_('Start'), 'cbi-button-positive', () => this.action('start')),
-			restart: btn(_('Restart'), 'cbi-button-action', () => this.action('restart')),
+			start: btn(_('Start'), 'cbi-button-action', () => this.action('start')),
+			restart: btn(_('Restart'), 'cbi-button-positive', () => this.action('restart')),
 			stop: btn(_('Stop'), 'cbi-button-negative', () => this.action('stop'))
 		};
 		this.updateButtons();
@@ -147,8 +182,8 @@ return view.extend({
 			cc.heading('Clash Caesar'),
 			E('div', { 'class': 'cbi-section' }, [
 				E('table', { 'class': 'table' }, this.table),
-				E('div', { 'class': 'cbi-page-actions', 'style': 'text-align:left' }, [
-					this.buttons.start, ' ', this.buttons.restart, ' ', this.buttons.stop, ' ',
+				E('div', { 'style': 'display:flex;flex-wrap:wrap;gap:8px;margin-top:14px' }, [
+					this.buttons.start, this.buttons.restart, this.buttons.stop,
 					btn(_('Check profile'), 'cbi-button', () => cc.exec(['check']).then((out) => {
 						let text = out;
 						try {
@@ -166,9 +201,15 @@ return view.extend({
 			]),
 			E('div', { 'class': 'cbi-section' }, [
 				E('h3', {}, _('Mode')),
-				E('div', {}, this.modeButtons.reduce((a, b) => a.concat([b, ' ']), [])),
-				E('h3', {}, _('Traffic')),
-				E('div', {}, this.trafficEl)
+				E('div', { 'class': 'cc-segmented' }, this.modeButtons),
+				E('h3', { 'style': 'margin-top:18px' }, _('Traffic')),
+				E('div', { 'class': 'cc-traffic-grid' }, [
+					metricBox(_('Upload speed'), this.metrics.up),
+					metricBox(_('Download speed'), this.metrics.down),
+					metricBox(_('Total traffic'), this.metrics.total),
+					metricBox(_('Connections'), this.metrics.conns)
+				]),
+				this.trafficNote
 			])
 		]);
 	},

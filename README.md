@@ -1,15 +1,15 @@
 # Clash Caesar for OpenWrt
 
-在 OpenWrt 路由器上运行 [Concord](https://github.com/concord-net/concord)（Rust 重写的 mihomo 兼容内核）的控制插件。插件本身只有 shell、awk 和 LuCI 前端（JS），不带二进制，所有架构共用一个包，解压后约 60 KB。
+在 OpenWrt 路由器上运行 [Concord](https://github.com/mocchen/concord)（Rust 重写的 mihomo 兼容内核）的控制插件。插件本身只有 shell、awk、ucode 和 LuCI 前端（JS/CSS），不带二进制，所有架构共用一个包，压缩包总计约 150 KB（解压后约 370 KB），128 MB 闪存的路由器也能轻松装下。
 
 | 包 | 内容 |
 |---|---|
-| `clash-caesar` | procd 服务、配置生成（`caesar.sh` + `yaml.awk`）、nftables TPROXY、dnsmasq 转发、订阅/模版/内核下载、内置 cn/ru/ir 模版 |
-| `luci-app-clash-caesar` | LuCI 页面：概览、代理组、订阅、设置、日志（含简体中文翻译） |
+| `clash-caesar` | procd 服务、配置生成（`caesar.sh` + `yaml.awk`）、节点出口探测（`probe.uc`）、nftables TPROXY、dnsmasq 转发、订阅/模版/内核下载、内置 cn/ru/ir 模版 |
+| `luci-app-clash-caesar` | Material Design 3 风格 LuCI 页面：概览、代理组（含世界地图与国旗分组）、订阅、设置、日志（含简体中文翻译） |
 
 ## 要求
 
-- OpenWrt 23.05 及以上（firewall4 / nftables、客户端渲染的 LuCI）。依赖：`firewall4 kmod-nft-tproxy ip-tiny ca-bundle uclient-fetch jsonfilter`。装了 `curl` 时会改用 curl 下载订阅，以便读取 `Subscription-Userinfo`（流量/到期）。
+- OpenWrt 23.05 及以上（firewall4 / nftables、客户端渲染的 LuCI）。依赖：`firewall4 kmod-nft-tproxy ip-tiny ca-bundle uclient-fetch jsonfilter ucode ucode-mod-fs ucode-mod-uclient ucode-mod-uloop`。装了 `curl` 时会改用 curl 下载订阅，以便读取 `Subscription-Userinfo`（流量/到期）。
 - 内核：插件从 GitHub Release 下载 `concord-*-linux-<arm64|x86_64>-musl`，用同名 `.sha256` 校验后安装，默认仓库 `mocchen/concord`（设置 → 内核里可改）。路由器连不上 GitHub 时，可以在「设置 → 内核」上传内核文件，或填一个下载代理（需要 curl）。**目前只有 aarch64 和 x86_64 有 musl 版**，mipsel / armv7 路由器需要自己交叉编译后把路径填进「内核路径」。
 - Geo 数据（GeoSite / GeoIP / ASN，来自 MetaCubeX/meta-rules-dat）：内核启动前由插件按配置所需补齐，先试 GitHub，失败依次换 jsDelivr 的 cdn、fastly、testingcf 节点；每次最多 120 秒，并用发布方的 `.sha256sum` 校验。默认每 7 天更新一次，设置 → 内核里可改间隔或手动更新。
 - 空间：内核约 30–36 MB，Geo 数据约 13 MB。闪存小的机器把「内核路径」和「数据目录」放到 U 盘。
@@ -54,7 +54,13 @@ make package/clash-caesar/compile package/luci-app-clash-caesar/compile V=s
 
 1. 去掉插件接管的键：端口、`allow-lan`、`external-controller*`、`secret`、`mode`、`log-level`、`ipv6`、`dns`、`tun`、`profile`、`routing-mark`、`interface-name` 等（完整列表见 `caesar.sh` 的 `MANAGED`）。
 2. 套模版（与桌面版、m-ui 同一套规则）：和桌面版一样，模版功能默认关闭，订阅按原样运行；在「订阅」页打开「启用订阅模版」后，没单独指定模版的订阅用「全局模版」（默认是内置模版，地区 cn/ru/ir 可选），单个订阅也可以另选模版或设为不使用；删掉的模版按「跟随全局」处理，删掉的全局模版回落到内置模版。套模版时默认只替换 `proxy-groups`、`rules`、`rule-providers`、`sub-rules`；开了「模版覆盖其它设置」则只从订阅取 `proxies`、`proxy-providers`。模版里的 `include-all-proxies` 改成 `include-all`。内置模版由 `tools/gen-templates.cjs` 从桌面版源码生成，改内置模版后重新生成。
-3. 追加插件生成的段：端口、控制接口（`0.0.0.0:9090` + 随机密钥 + CORS）、`routing-mark`、`find-process-mode: off`、`store-selected`/`store-fake-ip`、DNS（fake-ip 或 redir-host）、可选嗅探。
+3. 追加插件生成的段：端口、控制接口（`0.0.0.0:9090` + 随机密钥 + CORS）、`routing-mark`、`find-process-mode: off`、`store-selected`/`store-fake-ip`、DNS（fake-ip 或 redir-host）、可选嗅探，以及出口探测开启时的 4 条隐藏探测分组与本机 `127.0.0.1` 混合监听端口。
+
+**节点出口探测与世界地图**（与桌面版一致，可在「设置 → 位置与隐私」关闭）
+
+- 生成内核配置时追加 4 个隐藏分组 `__caesar_probe_0..3`（`include-all: true`、`hidden: true`）和 4 个只监听 `127.0.0.1` 的 `mixed` 入站，入站通过 `proxy` 绑定到对应探测分组。
+- 内核启动或热重载后，`probe.uc` 通过 `ucode`（`uclient` + `uloop`）并发切分组并经对应探测端口访问 `ipinfo.io/json` 查询节点出口 IP、国家与 ASN（中国大陆出口再用 `myip.ipip.net` 细分到省份），不会改动用户当前选中的节点；结果缓存 24 小时（`/etc/clash-caesar/node-geo.json`，探测过程中的实时进度写在 `/var/run/clash-caesar/node-geo.json`，避免频繁写闪存）。
+- 代理组页与桌面版一致：左侧分组卡片支持搜索、定位当前节点、整组测速、按出口国家折叠与国旗显示、排序与简洁/详细模式；右侧为可缩放平移的节点世界地图（`world.json` 已按 Natural Earth 投影预计算，路由器端无需 `d3`），分隔条可拖动，出口 IP 默认隐藏后两段。
 
 **自定义模版**（与桌面版、m-ui 相同）：可以从网址导入、从文件导入、从已下载的订阅生成。导入时清理：去掉 `proxies`、`proxy-providers` 和所有注释；原来列了节点或从节点集合取节点的分组标记为 `include-all-proxies`；直接指向节点的规则改指向第一个放节点的分组，并显示清理统计。导入后可以查看、编辑（只校验不清理）、重命名、设为全局模版、删除；内置模版可以查看。比桌面版多一项：从网址导入的模版记住网址，可以点「更新」重新下载（同样清理）。
 
@@ -73,6 +79,7 @@ make package/clash-caesar/compile package/luci-app-clash-caesar/compile V=s
 ## 已知限制
 
 - 内核控制接口是 HTTP。用 HTTPS 打开 LuCI 时浏览器会拦截，概览的实时流量和代理组页不可用，请用 HTTP 访问 LuCI。
+- 路由器端 `ucode` 探测节点出口位置时走明文 HTTP（请求 `http://ipinfo.io/json` 和 `http://myip.ipip.net/`），与桌面版经 CONNECT 隧道走 HTTPS 不同。可在「设置 → 位置与隐私」关闭自动查询。
 - Concord 不提供 `external-ui`，想用 zashboard / metacubexd 需要自己托管页面，后端填 `http://路由器:9090` 和密钥。
 - 后端脚本的错误提示是英文。
 - 订阅必须是 Clash YAML；分享链接列表、base64 订阅不支持（订阅请求的 UA 是 `clash.caesar/v<版本> (clash.meta)`，机场一般会返回 Clash 格式）。
@@ -81,4 +88,7 @@ make package/clash-caesar/compile package/luci-app-clash-caesar/compile V=s
 
 GPL-3.0-or-later。内置模版规则与 Clash Caesar 桌面版、m-ui 一致。
 
-附带的 [js-yaml](https://github.com/nodeca/js-yaml) 4.3.2 使用 MIT 许可。
+第三方资源与库：
+- [js-yaml](https://github.com/nodeca/js-yaml) 4.3.2 — MIT 许可。
+- 国旗图集 `flags.png` 由 [flag-icons](https://github.com/lipis/flag-icons)（Copyright (c) 2013 Panayiotis Lipiridis）渲染生成 — MIT 许可。
+- 世界地图轮廓 `world.json` 由 [world-atlas](https://github.com/topojson/world-atlas)（ISC 许可，数据源 Natural Earth 公有领域）预投影生成。

@@ -132,6 +132,9 @@ msgstr "DNS"
 msgid "DNS port"
 msgstr "DNS 端口"
 
+msgid "Dark mode"
+msgstr "深色模式"
+
 msgid "Data directory"
 msgstr "数据目录"
 
@@ -320,6 +323,9 @@ msgstr "局域网接口"
 
 msgid "Latest release: %s (installed: %s)"
 msgstr "最新版本：%s（已安装：%s）"
+
+msgid "Light mode"
+msgstr "浅色模式"
 
 msgid "Local"
 msgstr "本地"
@@ -578,6 +584,12 @@ msgstr "订阅按 Clash YAML 下载。模版会替换 proxy-groups、rules、rul
 
 msgid "Switch to Rule mode"
 msgstr "切换到规则模式"
+
+msgid "Switch to dark mode"
+msgstr "切换到深色模式"
+
+msgid "Switch to light mode"
+msgstr "切换到浅色模式"
 
 msgid "TPROXY mark"
 msgstr "TPROXY 标记"

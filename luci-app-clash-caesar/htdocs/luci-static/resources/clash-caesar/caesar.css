@@ -16,10 +16,10 @@
 	--cc-fg: #191c20;
 	--cc-fg-muted: #575e6b;
 	--cc-fg-subtle: #74777f;
-	--cc-surface-1: #f3f3fa;
-	--cc-surface-2: #ededf4;
-	--cc-surface-3: #e7e8ee;
-	--cc-surface-4: #e2e2e9;
+	--cc-surface-1: #f1f2f9;
+	--cc-surface-2: #e9ebf4;
+	--cc-surface-3: #e3e5ef;
+	--cc-surface-4: #dcdfeb;
 	--cc-outline: #c4c6d0;
 	--cc-divider: rgba(116, 119, 127, 0.22);
 
@@ -42,58 +42,20 @@
 
 	--cc-map-land: #c4c6d0;
 	--cc-map-active: rgba(65, 95, 145, 0.34);
-	--cc-map-stroke: #ededf4;
+	--cc-map-stroke: #f1f2f9;
 
 	--cc-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.18), 0 1px 3px 1px rgba(0, 0, 0, 0.10);
 	--cc-shadow-md: 0 2px 6px 2px rgba(0, 0, 0, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.22);
 	--cc-shadow-lg: 0 4px 12px 3px rgba(0, 0, 0, 0.16), 0 1px 3px 0 rgba(0, 0, 0, 0.26);
 }
 
-@media (prefers-color-scheme: dark) {
-	:root:not([data-darkmode="false"]):not(.light) {
-		--cc-bg: #111318;
-		--cc-fg: #e2e2e9;
-		--cc-fg-muted: #a9abb4;
-		--cc-fg-subtle: #8e9099;
-		--cc-surface-1: #191c20;
-		--cc-surface-2: #1d2024;
-		--cc-surface-3: #282a2f;
-		--cc-surface-4: #33353a;
-		--cc-outline: #44474e;
-		--cc-divider: rgba(142, 144, 153, 0.24);
-
-		--cc-primary: #aac7ff;
-		--cc-on-primary: #0a305f;
-		--cc-primary-tint: rgba(170, 199, 255, 0.24);
-		--cc-primary-hover: rgba(170, 199, 255, 0.12);
-		--cc-secondary: #bec6dc;
-		--cc-secondary-tint: rgba(190, 198, 220, 0.24);
-		--cc-secondary-container: #3e4759;
-		--cc-on-secondary-container: #dae2f9;
-
-		--cc-success: #4ade80;
-		--cc-success-bg: rgba(74, 222, 128, 0.16);
-		--cc-warning: #fbbf24;
-		--cc-warning-bg: rgba(251, 191, 36, 0.16);
-		--cc-danger: #ffb4ab;
-		--cc-on-danger: #690005;
-		--cc-danger-bg: rgba(255, 180, 171, 0.16);
-
-		--cc-map-land: #383b42;
-		--cc-map-active: rgba(170, 199, 255, 0.34);
-		--cc-map-stroke: #1d2024;
-	}
-}
-
-[data-darkmode="true"],
-html.dark,
-body.dark {
+html[data-cc-theme="dark"] {
 	--cc-bg: #111318;
 	--cc-fg: #e2e2e9;
 	--cc-fg-muted: #a9abb4;
 	--cc-fg-subtle: #8e9099;
 	--cc-surface-1: #191c20;
-	--cc-surface-2: #1d2024;
+	--cc-surface-2: #1f2228;
 	--cc-surface-3: #282a2f;
 	--cc-surface-4: #33353a;
 	--cc-outline: #44474e;
@@ -118,30 +80,70 @@ body.dark {
 
 	--cc-map-land: #383b42;
 	--cc-map-active: rgba(170, 199, 255, 0.34);
-	--cc-map-stroke: #1d2024;
+	--cc-map-stroke: #191c20;
+
+	/* Harmonize luci-theme-material chrome when user explicitly switches to MD3 dark */
+	--menu-bg-color: #16181d;
+	--menu-color: #b4b7c2;
+	--menu-color-hover: #e2e2e9;
+	--main-menu-color: #e2e2e9;
+	--submenu-bg-hover: #282a2f;
+	--white-color: #191c20;
+	--white-color-low: #1f2228;
+	--gray-color: #33353a;
+	--gray-color-high: #44474e;
 }
 
-/* ---- Global page & LuCI CBI overrides when inside Clash Caesar ---- */
+/* ---- Global page & LuCI theme unification ---- */
 
-body.cc-md3-page {
+body.cc-md3-page,
+body.cc-md3-page .main,
+body.cc-md3-page .main-right,
+body.cc-md3-page .main-right > #maincontent,
+body.cc-md3-page #maincontent,
+body.cc-md3-page footer {
 	background-color: var(--cc-bg) !important;
 	color: var(--cc-fg) !important;
 	font-family: var(--cc-font) !important;
 }
 
-body.cc-md3-page #maincontent.container,
+body.cc-md3-page footer {
+	color: var(--cc-fg-subtle) !important;
+	text-shadow: none !important;
+	border-top: none !important;
+}
+
+body.cc-md3-page footer a {
+	color: var(--cc-fg-muted) !important;
+}
+
 body.cc-md3-page .main-right > #maincontent {
-	max-width: 1200px;
+	width: 100% !important;
+	max-width: none !important;
+	box-sizing: border-box;
+}
+
+body.cc-md3-page #maincontent.container {
+	max-width: 1240px;
 	width: 100%;
 	box-sizing: border-box;
 }
 
+body.cc-md3-page .main-right > #maincontent > .container {
+	max-width: 1240px;
+	width: 100%;
+	margin: 0 !important;
+	padding: 12px 24px 16px !important;
+	box-sizing: border-box;
+}
+
 body.cc-md3-wide #maincontent.container,
-body.cc-md3-wide .main-right > #maincontent {
+body.cc-md3-wide .main-right > #maincontent > .container {
 	max-width: none !important;
 	width: 100% !important;
-	padding-left: 16px;
-	padding-right: 16px;
+	margin: 0 !important;
+	padding: 10px 20px 14px !important;
+	box-sizing: border-box;
 }
 
 body.cc-md3-page h2 {
@@ -149,18 +151,23 @@ body.cc-md3-page h2 {
 	font-size: 22px;
 	font-weight: 600;
 	letter-spacing: -0.01em;
-	color: var(--cc-fg);
-	margin: 8px 0 14px;
+	color: var(--cc-fg) !important;
+	margin: 10px 0 14px !important;
+	padding: 0 !important;
 	border: none !important;
 	background: transparent !important;
 }
 
-body.cc-md3-page h3 {
+body.cc-md3-page h3,
+body.cc-md3-page .cbi-section > h3,
+body.cc-md3-page .cbi-section > h3:first-child {
 	font-family: var(--cc-font);
-	font-size: 15px;
-	font-weight: 600;
-	color: var(--cc-fg);
-	margin: 0 0 12px;
+	font-size: 15px !important;
+	font-weight: 600 !important;
+	line-height: 1.4 !important;
+	color: var(--cc-fg) !important;
+	margin: 0 0 12px !important;
+	padding: 0 !important;
 	border: none !important;
 	background: transparent !important;
 }
@@ -169,12 +176,46 @@ body.cc-md3-page .cbi-map-descr,
 body.cc-md3-page .cbi-section-descr,
 body.cc-md3-page .cbi-value-description {
 	color: var(--cc-fg-muted) !important;
+	opacity: 1 !important;
 	font-size: 13px;
 	line-height: 1.5;
 }
 
 body.cc-md3-page .cbi-map-descr {
 	margin-bottom: 16px;
+	padding-left: 0 !important;
+}
+
+/* MD3 Theme Toggle Pill */
+.cc-theme-btn {
+	display: inline-flex;
+	align-items: center;
+	gap: 6px;
+	margin-left: auto;
+	padding: 5px 12px;
+	border: none;
+	border-radius: 9999px;
+	background: var(--cc-surface-2);
+	color: var(--cc-fg-muted);
+	font-family: var(--cc-font);
+	font-size: 12.5px;
+	font-weight: 500;
+	line-height: 1.3;
+	cursor: pointer;
+	white-space: nowrap;
+	flex-shrink: 0;
+	transition: background-color 0.15s, color 0.15s;
+}
+
+.cc-theme-btn:hover {
+	background: var(--cc-secondary-container);
+	color: var(--cc-on-secondary-container);
+}
+
+.cc-theme-btn svg {
+	width: 15px;
+	height: 15px;
+	display: block;
 }
 
 /* MD3 Tonal Cards (no shadow) */
@@ -189,17 +230,23 @@ body.cc-md3-page .cbi-section,
 	margin: 0 0 16px !important;
 }
 
+body.cc-md3-page .cbi-section-node-tabbed {
+	border: none !important;
+	background: transparent !important;
+	padding: 0 !important;
+}
+
 /* MD3 Pill Tabs */
 body.cc-md3-page ul.cbi-tabmenu,
 body.cc-md3-page .tabs {
-	display: inline-flex;
+	display: inline-flex !important;
 	flex-wrap: wrap;
 	gap: 4px;
 	background: var(--cc-surface-2) !important;
 	border: none !important;
 	border-radius: 9999px !important;
 	padding: 4px !important;
-	margin: 0 0 16px !important;
+	margin: 8px 0 16px !important;
 	list-style: none;
 }
 
@@ -208,6 +255,7 @@ body.cc-md3-page .tabs > li {
 	background: transparent !important;
 	border: none !important;
 	margin: 0 !important;
+	padding: 0 !important;
 	border-radius: 9999px !important;
 }
 
@@ -243,6 +291,7 @@ body.cc-md3-page .cbi-value {
 	border-bottom: 1px solid var(--cc-divider) !important;
 	padding: 12px 0 !important;
 	margin: 0 !important;
+	background: transparent !important;
 }
 
 body.cc-md3-page .cbi-value:last-child,
@@ -264,7 +313,8 @@ body.cc-md3-page textarea,
 body.cc-md3-page .cbi-input-text,
 body.cc-md3-page .cbi-input-password,
 body.cc-md3-page .cbi-input-select,
-body.cc-md3-page .cbi-input-textarea {
+body.cc-md3-page .cbi-input-textarea,
+body.cc-md3-page .cbi-dropdown:not(.btn) {
 	background-color: var(--cc-surface-2) !important;
 	color: var(--cc-fg) !important;
 	border: 1px solid var(--cc-outline) !important;
@@ -276,6 +326,19 @@ body.cc-md3-page .cbi-input-textarea {
 	box-sizing: border-box !important;
 	max-width: 100%;
 	transition: border-color 0.15s, box-shadow 0.15s;
+}
+
+body.cc-md3-page .cbi-dropdown[open] > ul.dropdown {
+	background: var(--cc-surface-3) !important;
+	color: var(--cc-fg) !important;
+	border: 1px solid var(--cc-outline) !important;
+	border-radius: var(--cc-radius-md) !important;
+	box-shadow: var(--cc-shadow-md) !important;
+}
+
+body.cc-md3-page .cbi-dropdown[open] > ul.dropdown > li[selected] {
+	background: var(--cc-secondary-container) !important;
+	color: var(--cc-on-secondary-container) !important;
 }
 
 body.cc-md3-page textarea,
@@ -324,10 +387,15 @@ body.cc-md3-page .btn,
 	transition: background-color 0.15s, color 0.15s, opacity 0.15s;
 }
 
+body.cc-md3-page .cbi-button + .cbi-button {
+	margin-left: 0 !important;
+}
+
 body.cc-md3-page .cbi-button:hover:not([disabled]),
 body.cc-md3-page .btn:hover:not([disabled]),
 .cc-btn:hover:not([disabled]) {
 	background-color: var(--cc-surface-4) !important;
+	box-shadow: none !important;
 }
 
 body.cc-md3-page .cbi-button-action,
@@ -356,17 +424,22 @@ body.cc-md3-page .cbi-button-positive,
 
 body.cc-md3-page .cbi-button-positive:hover:not([disabled]),
 .cc-btn-tonal:hover:not([disabled]) {
-	filter: brightness(0.97);
+	filter: brightness(0.96);
 }
 
+body.cc-md3-page .cbi-section .cbi-button-negative,
 body.cc-md3-page .cbi-button-negative,
+body.cc-md3-page .cbi-section-remove > .cbi-button,
 body.cc-md3-page .cbi-button-remove,
 .cc-btn-danger {
 	background-color: var(--cc-danger-bg) !important;
 	color: var(--cc-danger) !important;
+	border-color: transparent !important;
 }
 
+body.cc-md3-page .cbi-section .cbi-button-negative:hover:not([disabled]),
 body.cc-md3-page .cbi-button-negative:hover:not([disabled]),
+body.cc-md3-page .cbi-section-remove > .cbi-button:hover:not([disabled]),
 body.cc-md3-page .cbi-button-remove:hover:not([disabled]),
 .cc-btn-danger:hover:not([disabled]) {
 	background-color: var(--cc-danger) !important;
@@ -380,10 +453,27 @@ body.cc-md3-page .btn[disabled],
 	cursor: not-allowed !important;
 }
 
-/* Tables inside sections */
+/* Tables inside sections (neutralize luci-theme-material borders & zebra stripes) */
+body.cc-md3-page table,
 body.cc-md3-page .table {
 	border-collapse: collapse;
 	width: 100%;
+	box-shadow: none !important;
+	border: none !important;
+	background: transparent !important;
+}
+
+body.cc-md3-page table tr,
+body.cc-md3-page table tr:nth-child(even),
+body.cc-md3-page table tr:nth-child(odd),
+body.cc-md3-page .table .tr,
+body.cc-md3-page .table .tr:nth-child(even),
+body.cc-md3-page .table .tr:nth-child(odd),
+body.cc-md3-page .cbi-rowstyle-1,
+body.cc-md3-page .cbi-rowstyle-2,
+body.cc-md3-page .cbi-section-table-row {
+	background: transparent !important;
+	background-color: transparent !important;
 }
 
 body.cc-md3-page .table .th,
@@ -391,6 +481,7 @@ body.cc-md3-page .table th {
 	color: var(--cc-fg-muted) !important;
 	font-weight: 600;
 	font-size: 12px;
+	border-top: none !important;
 	border-bottom: 1px solid var(--cc-divider) !important;
 	background: transparent !important;
 	padding: 10px 8px !important;
@@ -460,13 +551,6 @@ body.cc-md3-page .alert-message {
 }
 
 /* ---- Overview page MD3 components ---- */
-
-.cc-overview-grid {
-	display: grid;
-	grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
-	gap: 16px;
-	margin-bottom: 16px;
-}
 
 .cc-status-badge {
 	display: inline-flex;
@@ -595,13 +679,19 @@ body.cc-md3-page .alert-message {
 	display: flex;
 	align-items: center;
 	justify-content: space-between;
-	gap: 12px;
+	gap: 10px;
 	margin-bottom: 10px;
 	position: relative;
 }
 
 .cc-proxies-toolbar h2 {
 	margin: 4px 0 !important;
+}
+
+.cc-proxies-toolbar-end {
+	display: inline-flex;
+	align-items: center;
+	gap: 8px;
 }
 
 .cc-icon-btn {
@@ -724,8 +814,8 @@ body.cc-md3-page .alert-message {
 .cc-proxies-split {
 	display: flex;
 	align-items: stretch;
-	height: calc(100vh - 142px);
-	min-height: 540px;
+	height: calc(100vh - 180px);
+	min-height: 520px;
 	gap: 0;
 }
 
@@ -1138,7 +1228,6 @@ body.cc-md3-page input.cc-search-input:focus,
 	color: var(--cc-success);
 }
 
-.cc-delay-btn.is-Medium,
 .cc-delay-btn.is-warn {
 	color: var(--cc-warning);
 }
@@ -1373,7 +1462,7 @@ body.cc-md3-page input.cc-search-input:focus,
 /* Log viewer */
 .cc-log-area {
 	width: 100%;
-	height: calc(100vh - 210px);
+	height: calc(100vh - 240px);
 	min-height: 360px;
 	font-family: var(--cc-mono) !important;
 	font-size: 12px !important;

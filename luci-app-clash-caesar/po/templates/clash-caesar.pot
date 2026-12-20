@@ -130,6 +130,9 @@ msgstr ""
 msgid "DNS port"
 msgstr ""
 
+msgid "Dark mode"
+msgstr ""
+
 msgid "Data directory"
 msgstr ""
 
@@ -317,6 +320,9 @@ msgid "LAN interfaces"
 msgstr ""
 
 msgid "Latest release: %s (installed: %s)"
+msgstr ""
+
+msgid "Light mode"
 msgstr ""
 
 msgid "Local"
@@ -575,6 +581,12 @@ msgid "Subscriptions are downloaded as Clash YAML. A template replaces proxy-gro
 msgstr ""
 
 msgid "Switch to Rule mode"
+msgstr ""
+
+msgid "Switch to dark mode"
+msgstr ""
+
+msgid "Switch to light mode"
 msgstr ""
 
 msgid "TPROXY mark"

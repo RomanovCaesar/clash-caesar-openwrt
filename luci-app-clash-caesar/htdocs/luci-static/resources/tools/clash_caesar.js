@@ -6,6 +6,41 @@
 'require request';
 
 const HELPER = '/usr/share/clash-caesar/caesar.sh';
+const THEME_KEY = 'cc_theme';
+const SVG_NS = 'http://www.w3.org/2000/svg';
+
+function svgIcon(paths) {
+	const el = document.createElementNS(SVG_NS, 'svg');
+	el.setAttribute('viewBox', '0 0 24 24');
+	el.setAttribute('fill', 'none');
+	el.setAttribute('stroke', 'currentColor');
+	el.setAttribute('stroke-width', '2');
+	el.setAttribute('stroke-linecap', 'round');
+	el.setAttribute('stroke-linejoin', 'round');
+	paths.forEach((d) => {
+		const p = document.createElementNS(SVG_NS, 'path');
+		p.setAttribute('d', d);
+		el.appendChild(p);
+	});
+	return el;
+}
+
+function detectLuciDark() {
+	const root = document.documentElement;
+	return root.getAttribute('data-darkmode') === 'true' ||
+		root.classList.contains('dark') ||
+		document.body.classList.contains('dark');
+}
+
+function savedTheme() {
+	try {
+		const v = window.localStorage.getItem(THEME_KEY);
+		if (v === 'light' || v === 'dark')
+			return v;
+	}
+	catch (e) {}
+	return detectLuciDark() ? 'dark' : 'light';
+}
 
 return baseclass.extend({
 	exec(args) {
@@ -51,25 +86,58 @@ return baseclass.extend({
 		});
 	},
 
+	isDark() {
+		return document.documentElement.getAttribute('data-cc-theme') === 'dark';
+	},
+
+	setTheme(mode) {
+		const dark = mode === 'dark';
+		document.documentElement.setAttribute('data-cc-theme', dark ? 'dark' : 'light');
+		try {
+			window.localStorage.setItem(THEME_KEY, dark ? 'dark' : 'light');
+		}
+		catch (e) {}
+		document.querySelectorAll('.cc-theme-btn').forEach((btn) => this.syncThemeBtn(btn));
+	},
+
+	syncThemeBtn(btn) {
+		const dark = this.isDark();
+		const icon = dark
+			? svgIcon(['M12 3a6 6 0 0 0 9 9a9 9 0 1 1 -9 -9z'])
+			: svgIcon(['M12 8a4 4 0 1 0 0 8a4 4 0 1 0 0 -8z', 'M12 2v2', 'M12 20v2', 'M4.93 4.93l1.41 1.41', 'M17.66 17.66l1.41 1.41', 'M2 12h2', 'M20 12h2', 'M4.93 19.07l1.41 -1.41', 'M17.66 6.34l1.41 -1.41']);
+		btn.title = dark ? _('Switch to light mode') : _('Switch to dark mode');
+		btn.replaceChildren(icon, E('span', {}, dark ? _('Dark mode') : _('Light mode')));
+	},
+
+	themeButton() {
+		const btn = E('button', { 'type': 'button', 'class': 'cc-theme-btn' });
+		this.syncThemeBtn(btn);
+		btn.addEventListener('click', () => this.setTheme(this.isDark() ? 'light' : 'dark'));
+		return btn;
+	},
+
 	theme(wide) {
 		if (!document.getElementById('cc-md3-css')) {
+			const href = L.resource('clash-caesar/caesar.css');
 			document.head.appendChild(E('link', {
 				'id': 'cc-md3-css',
 				'rel': 'stylesheet',
-				'href': L.resource('clash-caesar/caesar.css')
+				'href': href + (href.indexOf('?') > -1 ? '&' : '?') + 'cc=021'
 			}));
 		}
+		if (!document.documentElement.getAttribute('data-cc-theme'))
+			document.documentElement.setAttribute('data-cc-theme', savedTheme());
 		document.body.classList.add('cc-md3-page');
 		document.body.classList.toggle('cc-md3-wide', Boolean(wide));
 	},
 
-	// Page heading with the Clash Caesar logo in front.
-	heading(text, wide) {
+	// Page heading with the Clash Caesar logo in front and theme toggle on the right.
+	heading(text, wide, noThemeBtn) {
 		this.theme(wide);
-		return this.brand(E('h2', {}, text));
+		return this.brand(E('h2', {}, text), noThemeBtn);
 	},
 
-	brand(h) {
+	brand(h, noThemeBtn) {
 		if (h && !h.querySelector('.cc-logo')) {
 			h.style.display = 'flex';
 			h.style.alignItems = 'center';
@@ -78,6 +146,8 @@ return baseclass.extend({
 				'class': 'cc-logo', 'src': L.resource('clash-caesar/logo.png'), 'alt': '',
 				'width': 30, 'height': 30, 'style': 'flex:none;border-radius:7px'
 			}), h.firstChild);
+			if (!noThemeBtn)
+				h.appendChild(this.themeButton());
 		}
 		return h;
 	},
@@ -164,7 +234,7 @@ return baseclass.extend({
 			n /= 1024;
 			i++;
 		}
-		return (i ? n.toFixed(1) : n) + ' ' + u[i];
+		return (i ? n.toFixed(1) : Math.round(n)) + ' ' + u[i];
 	},
 
 	date(ts) {

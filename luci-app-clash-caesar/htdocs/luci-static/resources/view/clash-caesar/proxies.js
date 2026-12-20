@@ -1307,11 +1307,11 @@ return view.extend({
 	},
 
 	render(data) {
-		const head = cc.heading(_('Proxy groups'), true);
+		const head = cc.heading(_('Proxy groups'), true, true);
 		const pRes = data[1] || {};
 		if (pRes.error) {
 			return E('div', {}, [
-				head,
+				E('div', { 'class': 'cc-proxies-toolbar' }, [head, cc.themeButton ? cc.themeButton() : null].filter(Boolean)),
 				E('div', { 'class': 'alert-message warning' },
 					cc.httpsBlocked()
 						? _('LuCI is open over HTTPS but the core controller is plain HTTP, so the browser blocks it. Open LuCI over HTTP.')
@@ -1323,7 +1323,10 @@ return view.extend({
 
 		const toolbar = E('div', { 'class': 'cc-proxies-toolbar' }, [
 			head,
-			this.buildSettingsMenu()
+			E('div', { 'class': 'cc-proxies-toolbar-end' }, [
+				cc.themeButton ? cc.themeButton() : null,
+				this.buildSettingsMenu()
+			].filter(Boolean))
 		]);
 
 		const switchRuleBtn = E('button', { 'type': 'button', 'class': 'cc-btn cc-btn-primary' }, _('Switch to Rule mode'));

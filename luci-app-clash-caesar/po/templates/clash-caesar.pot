@@ -883,6 +883,12 @@ msgstr ""
 msgid "Switch to light mode"
 msgstr ""
 
+msgid "Switch to the 3D globe"
+msgstr ""
+
+msgid "Switch to the flat map"
+msgstr ""
+
 msgid "System log"
 msgstr ""
 

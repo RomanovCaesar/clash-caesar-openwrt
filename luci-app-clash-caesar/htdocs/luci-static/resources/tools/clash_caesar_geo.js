@@ -191,7 +191,9 @@ return baseclass.extend({
 	loadWorld() {
 		if (worldPromise)
 			return worldPromise;
-		worldPromise = fetch(L.resource('clash-caesar/world.json')).then((res) => {
+		const url = L.resource('clash-caesar/world.json');
+		// The number makes browsers fetch the file again after its format changed.
+		worldPromise = fetch(url + (url.indexOf('?') > -1 ? '&' : '?') + 'cc=2').then((res) => {
 			if (!res.ok)
 				throw new Error('world.json HTTP ' + res.status);
 			return res.json();

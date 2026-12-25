@@ -60,7 +60,7 @@ make package/clash-caesar/compile package/luci-app-clash-caesar/compile V=s
 
 - 生成内核配置时追加 4 个隐藏分组 `__caesar_probe_0..3`（`include-all: true`、`hidden: true`）和 4 个只监听 `127.0.0.1` 的 `mixed` 入站，入站通过 `proxy` 绑定到对应探测分组。
 - 内核启动或热重载后，`probe.uc` 通过 `ucode`（`uclient` + `uloop`）并发切分组并经对应探测端口访问 `ipinfo.io/json` 查询节点出口 IP、国家与 ASN（中国大陆出口再用 `myip.ipip.net` 细分到省份），不会改动用户当前选中的节点；结果缓存 24 小时（`/etc/clash-caesar/node-geo.json`，探测过程中的实时进度写在 `/var/run/clash-caesar/node-geo.json`，避免频繁写闪存）。
-- 代理组页与桌面版一致：左侧分组卡片支持搜索、定位当前节点、整组测速、按出口国家折叠与国旗显示、排序与简洁/详细模式；右侧为可缩放平移的节点世界地图（`world.json` 已按 Natural Earth 投影预计算，路由器端无需 `d3`），分隔条可拖动，出口 IP 默认隐藏后两段。可在设置中配置切换节点自动断开连接、自定义测速 URL 与超时时间。
+- 代理组页与桌面版一致：左侧分组卡片支持搜索、定位当前节点、整组测速、按出口国家折叠与国旗显示、排序与简洁/详细模式；右侧为可缩放平移的节点世界地图（`world.json` 已按 Natural Earth 投影预计算，路由器端无需 `d3`），可用「3D」按钮切换成能拖动旋转、滚轮缩放的三维地球（默认二维），分隔条可拖动，出口 IP 默认隐藏后两段。可在设置中配置切换节点自动断开连接、自定义测速 URL 与超时时间。
 
 **实时连接、规则、外部资源、历史流量统计与实时日志**
 

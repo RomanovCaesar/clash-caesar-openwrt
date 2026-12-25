@@ -885,6 +885,12 @@ msgstr "切换到深色模式"
 msgid "Switch to light mode"
 msgstr "切换到浅色模式"
 
+msgid "Switch to the 3D globe"
+msgstr "切换到三维地球"
+
+msgid "Switch to the flat map"
+msgstr "切换到平面地图"
+
 msgid "System log"
 msgstr "系统日志"
 

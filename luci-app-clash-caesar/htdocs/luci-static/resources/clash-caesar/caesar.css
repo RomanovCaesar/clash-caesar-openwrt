@@ -43,6 +43,12 @@
 	--cc-map-land: #c4c6d0;
 	--cc-map-active: rgba(65, 95, 145, 0.34);
 	--cc-map-stroke: #f1f2f9;
+	--cc-globe-lit: #ffffff;
+	--cc-globe-dim: #dbe1f0;
+	--cc-globe-land: #bfc2ce;
+	--cc-globe-active: #90a5c8;
+	--cc-globe-grid: rgba(65, 95, 145, 0.14);
+	--cc-globe-shade: rgba(40, 52, 84, 0.24);
 
 	--cc-shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.18), 0 1px 3px 1px rgba(0, 0, 0, 0.10);
 	--cc-shadow-md: 0 2px 6px 2px rgba(0, 0, 0, 0.14), 0 1px 2px 0 rgba(0, 0, 0, 0.22);
@@ -81,6 +87,12 @@ html[data-cc-theme="dark"] {
 	--cc-map-land: #383b42;
 	--cc-map-active: rgba(170, 199, 255, 0.34);
 	--cc-map-stroke: #191c20;
+	--cc-globe-lit: #2b3242;
+	--cc-globe-dim: #171b24;
+	--cc-globe-land: #4b505c;
+	--cc-globe-active: #6f88b8;
+	--cc-globe-grid: rgba(170, 199, 255, 0.10);
+	--cc-globe-shade: rgba(0, 0, 0, 0.5);
 
 	/* Harmonize luci-theme-material chrome when user explicitly switches to MD3 dark */
 	--menu-bg-color: #16181d;
@@ -1400,6 +1412,55 @@ body.cc-md3-page input.cc-search-input:focus,
 
 .cc-map-country.is-highlighted {
 	fill: var(--cc-map-active);
+}
+
+.cc-map-3d-btn {
+	font-size: 12.5px;
+	font-weight: 700;
+	line-height: 1;
+}
+
+.cc-map-3d-btn.is-on,
+.cc-map-3d-btn.is-on:hover:not([disabled]) {
+	background: var(--cc-secondary-container);
+	color: var(--cc-on-secondary-container);
+}
+
+.cc-globe-ocean-lit {
+	stop-color: var(--cc-globe-lit);
+}
+
+.cc-globe-ocean-dim {
+	stop-color: var(--cc-globe-dim);
+}
+
+.cc-globe-shade-in {
+	stop-color: var(--cc-globe-shade);
+	stop-opacity: 0;
+}
+
+.cc-globe-shade-out {
+	stop-color: var(--cc-globe-shade);
+}
+
+.cc-globe-land {
+	fill: var(--cc-globe-land);
+}
+
+.cc-globe-active {
+	fill: var(--cc-globe-active);
+}
+
+.cc-globe-border,
+.cc-globe-grid {
+	fill: none;
+	stroke: var(--cc-map-stroke);
+	stroke-width: 0.65;
+	stroke-linejoin: round;
+}
+
+.cc-globe-grid {
+	stroke: var(--cc-globe-grid);
 }
 
 .cc-map-marker {

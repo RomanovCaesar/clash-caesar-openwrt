@@ -54,6 +54,8 @@ if (flagsFlag === '--flags') {
   const W = 1000
   const H = 520
   const projection = d3.geoNaturalEarth1().fitSize([W, H], world)
+  // scale and offset, so the 3D globe can turn the outlines back into longitude and latitude
+  const proj = [projection.scale(), ...projection.translate()].map((v) => Math.round(v * 1000) / 1000)
   const geoPath = d3.geoPath(projection).digits(1)
   const round = (p) => [Math.round(p[0] * 10) / 10, Math.round(p[1] * 10) / 10]
 
@@ -64,6 +66,6 @@ if (flagsFlag === '--flags') {
   for (const [name, p] of Object.entries(provincePoints)) provinces[name] = round(projection(p))
 
   const out = path.join(outDir, 'clash-caesar/world.json')
-  fs.writeFileSync(out, JSON.stringify({ w: W, h: H, countries, points, provinces }))
+  fs.writeFileSync(out, JSON.stringify({ w: W, h: H, proj, countries, points, provinces }))
   console.log(`${countries.length} countries, ${fs.statSync(out).size} bytes -> ${out}`)
 })()

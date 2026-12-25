@@ -5,6 +5,7 @@
 'require uci';
 'require tools.clash_caesar as cc';
 'require tools.clash_caesar_geo as geo';
+'require tools.clash_caesar_globe as globe';
 
 // Proxy Groups & Node Map view, modeled on the Clash Caesar desktop app.
 // Avoids regex literals and template strings for the OpenWrt SDK's jsmin.
@@ -15,6 +16,8 @@ const MAP_MIN_WIDTH = 780;
 const MIN_LIST_PX = 275;
 const MIN_MAP_PX = 320;
 const DEFAULT_RATIO = 0.25;
+const GLOBE_START = [105, 30];
+const GLOBE_MAX_ZOOM = 8;
 
 const KEY_PREFS = 'cc_proxy_prefs';
 const KEY_GROUP_OPEN = 'cc_proxy_group_open';
@@ -177,6 +180,7 @@ return view.extend({
 			order: savedPrefs.order || 'default',
 			displayMode: savedPrefs.displayMode || 'simple',
 			showMap: savedPrefs.showMap !== false,
+			map3d: Boolean(savedPrefs.map3d),
 			groupByCountry: savedPrefs.groupByCountry !== false
 		};
 		this.groupOpen = readStorageJSON(KEY_GROUP_OPEN, null);
@@ -205,6 +209,10 @@ return view.extend({
 		this.cols = 1;
 		this.zoom = { k: 1, x: 0, y: 0 };
 		this.countryPaths = {};
+		this.globeView = null;
+		this.globeShape = null;
+		this.highlighted = {};
+		this.currentPt = null;
 	},
 
 	savePrefs() {
@@ -823,6 +831,18 @@ return view.extend({
 		}, [ICONS.refresh()]);
 		this.mapRefreshBtn.addEventListener('click', () => this.triggerGeoRefresh());
 
+		this.map3dBtn = E('button', {
+			'type': 'button',
+			'class': 'cc-icon-btn cc-map-3d-btn',
+			'style': globe.supported(this.world) ? null : 'display:none'
+		}, '3D');
+		this.map3dBtn.addEventListener('click', () => {
+			this.prefs.map3d = !this.prefs.map3d;
+			this.savePrefs();
+			this.globeView = null;
+			this.refreshMap();
+		});
+
 		this.exitHeadEl = E('div', { 'class': 'cc-exit-head' });
 		this.exitSubEl = E('div', { 'class': 'cc-exit-sub' });
 		this.exitCardEl = E('div', { 'class': 'cc-exit-card' }, [this.exitHeadEl, this.exitSubEl]);
@@ -839,7 +859,30 @@ return view.extend({
 			});
 		}
 
-		this.mapSvg = S('svg', { 'class': 'cc-map-svg' }, [this.landGroup, this.markerGroup]);
+		this.globeEls = {
+			ocean: S('circle', { 'fill': 'url(#cc-globe-ocean)' }),
+			grid: S('path', { 'class': 'cc-globe-grid' }),
+			land: S('path', { 'class': 'cc-globe-land' }),
+			active: S('path', { 'class': 'cc-globe-active' }),
+			border: S('path', { 'class': 'cc-globe-border' }),
+			shade: S('circle', { 'fill': 'url(#cc-globe-shade)' })
+		};
+		const ge = this.globeEls;
+		this.globeGroup = S('g', { 'style': 'display:none' }, [
+			S('defs', {}, [
+				S('radialGradient', { 'id': 'cc-globe-ocean', 'cx': '0.36', 'cy': '0.3', 'r': '0.75' }, [
+					S('stop', { 'class': 'cc-globe-ocean-lit', 'offset': '0' }),
+					S('stop', { 'class': 'cc-globe-ocean-dim', 'offset': '1' })
+				]),
+				S('radialGradient', { 'id': 'cc-globe-shade', 'cx': '0.4', 'cy': '0.36', 'r': '0.66' }, [
+					S('stop', { 'class': 'cc-globe-shade-in', 'offset': '0.55' }),
+					S('stop', { 'class': 'cc-globe-shade-out', 'offset': '1' })
+				])
+			]),
+			ge.ocean, ge.grid, ge.land, ge.active, ge.border, ge.shade
+		]);
+
+		this.mapSvg = S('svg', { 'class': 'cc-map-svg' }, [this.landGroup, this.globeGroup, this.markerGroup]);
 		this.probePill = E('div', { 'class': 'cc-map-pill cc-map-pill-left', 'style': 'display:none' });
 		this.unknownPill = E('div', { 'class': 'cc-map-pill cc-map-pill-right', 'style': 'display:none' });
 		this.mapStage = E('div', { 'class': 'cc-map-stage' }, [this.mapSvg, this.probePill, this.unknownPill]);
@@ -847,7 +890,7 @@ return view.extend({
 		this.bindMapZoomPan();
 
 		this.mapPane = E('div', { 'class': 'cc-map-pane' }, [
-			E('div', { 'class': 'cc-map-top' }, [this.mapSelect, this.mapRefreshBtn]),
+			E('div', { 'class': 'cc-map-top' }, [this.mapSelect, this.map3dBtn, this.mapRefreshBtn]),
 			this.exitCardEl,
 			this.mapStage
 		]);
@@ -860,6 +903,13 @@ return view.extend({
 			if (!this.world)
 				return;
 			e.preventDefault();
+			if (this.is3d()) {
+				this.stopGlobeTurn();
+				const gv = this.globeView;
+				gv.k = clamp(gv.k * Math.pow(1.002, -e.deltaY), 1, GLOBE_MAX_ZOOM);
+				this.scheduleGlobe();
+				return;
+			}
 			const rect = this.mapStage.getBoundingClientRect();
 			if (rect.width <= 0 || rect.height <= 0)
 				return;
@@ -879,12 +929,15 @@ return view.extend({
 		svg.addEventListener('pointerdown', (e) => {
 			if (e.button !== 0)
 				return;
+			const on3d = this.is3d();
+			this.stopGlobeTurn();
 			drag = {
 				id: e.pointerId,
 				sx: e.clientX,
 				sy: e.clientY,
-				ox: this.zoom.x,
-				oy: this.zoom.y,
+				on3d: on3d,
+				ox: on3d ? this.globeView.lon : this.zoom.x,
+				oy: on3d ? this.globeView.lat : this.zoom.y,
 				moved: false
 			};
 		});
@@ -899,6 +952,15 @@ return view.extend({
 			}
 			if (!drag.moved)
 				return;
+			if (drag.on3d) {
+				if (!this.is3d())
+					return;
+				const deg = 180 / (Math.PI * this.globeFrame().r);
+				this.globeView.lon = drag.ox - dx * deg;
+				this.globeView.lat = clamp(drag.oy + dy * deg, -85, 85);
+				this.scheduleGlobe();
+				return;
+			}
 			const rect = this.mapStage.getBoundingClientRect();
 			const k = this.zoom.k;
 			this.zoom.x = clamp(drag.ox + dx, rect.width * (1 - k), 0);
@@ -919,6 +981,10 @@ return view.extend({
 		window.addEventListener('pointercancel', endDrag);
 
 		svg.addEventListener('dblclick', () => {
+			if (this.is3d()) {
+				this.turnGlobe(this.currentPt, 1);
+				return;
+			}
 			this.zoom = { k: 1, x: 0, y: 0 };
 			this.applyMapTransform();
 		});
@@ -939,9 +1005,122 @@ return view.extend({
 		return pt ? String(pt[2] || '') : '';
 	},
 
+	is3d() {
+		return Boolean(this.prefs.map3d && this.globeView);
+	},
+
+	globeFrame() {
+		const w = this.mapStage.clientWidth || 1;
+		const h = this.mapStage.clientHeight || 1;
+		return {
+			cx: w / 2,
+			cy: h / 2,
+			r: Math.max(40, Math.min(w, h) / 2 - 18) * (this.globeView ? this.globeView.k : 1)
+		};
+	},
+
+	// Where the globe has to face for a map point to be in the middle.
+	globeTarget(pt) {
+		const ll = pt ? globe.lonLat(this.world, pt) : GLOBE_START;
+		return { lon: ll[0], lat: clamp(ll[1], -50, 50) };
+	},
+
+	drawGlobe() {
+		if (!this.is3d() || !this.mapStage)
+			return;
+		if (!this.globeShape)
+			this.globeShape = globe.build(this.world);
+		const v = this.globeView;
+		const f = this.globeFrame();
+		const d = globe.paths(this.globeShape, v, f.cx, f.cy, f.r, this.highlighted);
+		const ge = this.globeEls;
+		[ge.ocean, ge.shade].forEach((c) => {
+			c.setAttribute('cx', f.cx);
+			c.setAttribute('cy', f.cy);
+			c.setAttribute('r', f.r);
+		});
+		['grid', 'land', 'active', 'border'].forEach((k) => ge[k].setAttribute('d', d[k]));
+		(this.activeMarkers || []).forEach((m) => {
+			if (!m.ll)
+				m.ll = globe.lonLat(this.world, m.pt);
+			const p = globe.locate(m.ll, v, f.cx, f.cy, f.r);
+			m.el.style.display = p[2] > 0.03 ? '' : 'none';
+			m.el.setAttribute('transform', 'translate(' + p[0].toFixed(1) + ',' + p[1].toFixed(1) + ')');
+		});
+	},
+
+	scheduleGlobe() {
+		if (this.globeRaf)
+			return;
+		this.globeRaf = window.requestAnimationFrame(() => {
+			this.globeRaf = 0;
+			this.drawGlobe();
+		});
+	},
+
+	stopGlobeTurn() {
+		if (this.globeTurn)
+			window.cancelAnimationFrame(this.globeTurn);
+		this.globeTurn = 0;
+	},
+
+	// Turns the globe the short way round to a map point.
+	turnGlobe(pt, zoom) {
+		this.stopGlobeTurn();
+		const v = this.globeView;
+		const to = this.globeTarget(pt);
+		const from = { lon: v.lon, lat: v.lat, k: v.k };
+		let dLon = (to.lon - from.lon) % 360;
+		if (dLon > 180)
+			dLon -= 360;
+		else if (dLon < -180)
+			dLon += 360;
+		const still = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		const start = window.performance.now();
+		const step = (now) => {
+			const t = still ? 1 : clamp((now - start) / 600, 0, 1);
+			const e = 1 - Math.pow(1 - t, 3);
+			v.lon = from.lon + dLon * e;
+			v.lat = from.lat + (to.lat - from.lat) * e;
+			v.k = from.k + (zoom - from.k) * e;
+			this.globeTurn = t < 1 ? window.requestAnimationFrame(step) : 0;
+			this.drawGlobe();
+		};
+		this.globeTurn = window.requestAnimationFrame(step);
+	},
+
+	// Shows the flat map or the globe. The globe opens facing the current exit, and turns to
+	// a new one only when that is on the far side.
+	syncMapMode(region) {
+		const want = Boolean(this.prefs.map3d && globe.supported(this.world));
+		this.landGroup.style.display = want ? 'none' : '';
+		this.globeGroup.style.display = want ? '' : 'none';
+		this.map3dBtn.classList.toggle('is-on', want);
+		this.map3dBtn.setAttribute('aria-pressed', want ? 'true' : 'false');
+		this.map3dBtn.title = want ? _('Switch to the flat map') : _('Switch to the 3D globe');
+		const moved = region !== this.globeRegion;
+		this.globeRegion = region;
+		if (!want) {
+			this.stopGlobeTurn();
+			this.globeView = null;
+		}
+		else if (!this.globeView) {
+			this.stopGlobeTurn();
+			this.globeView = Object.assign({ k: 1 }, this.globeTarget(this.currentPt));
+		}
+		else if (moved && this.currentPt &&
+			globe.locate(globe.lonLat(this.world, this.currentPt), this.globeView, 0, 0, 1)[2] < 0.2) {
+			this.turnGlobe(this.currentPt, this.globeView.k);
+		}
+	},
+
 	applyMapTransform() {
 		if (!this.world || !this.mapStage)
 			return;
+		if (this.is3d()) {
+			this.drawGlobe();
+			return;
+		}
 		const cw = this.mapStage.clientWidth || 1;
 		const ch = this.mapStage.clientHeight || 1;
 		const ww = this.world.w || 1000;
@@ -1098,6 +1277,7 @@ return view.extend({
 			if (id)
 				hi[id] = true;
 		});
+		this.highlighted = hi;
 		Object.keys(this.countryPaths).forEach((id) => {
 			this.countryPaths[id].classList.toggle('is-highlighted', Boolean(hi[id]));
 		});
@@ -1135,6 +1315,8 @@ return view.extend({
 			return { pt: m.pt, el: g };
 		});
 
+		this.currentPt = this.regionCoords(nowRegion);
+		this.syncMapMode(nowRegion);
 		this.applyMapTransform();
 
 		if (st.running) {

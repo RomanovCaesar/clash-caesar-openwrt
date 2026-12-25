@@ -254,6 +254,7 @@ body.cc-md3-page ul.cbi-tabmenu,
 body.cc-md3-page .tabs {
 	display: inline-flex !important;
 	flex-wrap: wrap;
+	align-items: center;
 	gap: 4px;
 	background: var(--cc-surface-2) !important;
 	border: none !important;
@@ -265,6 +266,9 @@ body.cc-md3-page .tabs {
 
 body.cc-md3-page ul.cbi-tabmenu > li,
 body.cc-md3-page .tabs > li {
+	/* flex, so no line box adds space under the pill and pushes it off centre */
+	display: flex;
+	height: auto;
 	background: transparent !important;
 	border: none !important;
 	margin: 0 !important;
@@ -274,7 +278,8 @@ body.cc-md3-page .tabs > li {
 
 body.cc-md3-page ul.cbi-tabmenu > li > a,
 body.cc-md3-page .tabs > li > a {
-	display: inline-block;
+	display: block;
+	line-height: 20px;
 	padding: 6px 16px !important;
 	border-radius: 9999px !important;
 	color: var(--cc-fg-muted) !important;
